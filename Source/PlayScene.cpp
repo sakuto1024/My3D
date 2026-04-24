@@ -1,12 +1,17 @@
 #include "PlayScene.h"
 #include "Player.h"
 #include "Stage.h"
+#include "Golem.h"
+#include "Goblin.h"
 
 PlayScene::PlayScene()
 {
 	new Player(VECTOR3(0, 0, 0), 0);
 	new Stage();
+	new Golem(VECTOR3(0, 50, 0), 0);
+	new Goblin(VECTOR3(0, -50, 0), 0);
 }
+
 
 PlayScene::~PlayScene()
 {
