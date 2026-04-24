@@ -52,9 +52,10 @@ class Player : public Object3D
 	friend class PlayerAttack3;
 
 public:
-	Player();
+	Player(VECTOR3 pos, float rotY);
 	~Player();
 	void Update() override;
+	void Draw() override;
 private:
 	Animator* animator;
 	enum State {
@@ -76,4 +77,6 @@ private:
 		aAttack2,
 		aAttack3
 	};
+
+	int hWeapon;
 };

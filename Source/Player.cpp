@@ -2,26 +2,29 @@
 #include <assert.h>
 #include "Stage.h"
 
-Player::Player()
+Player::Player(VECTOR3 pos, float rotY)
 {
 	SetCameraPositionAndTarget_UpVecY(VECTOR3(0, 350, -500), VECTOR3(0, 250, 0));
 	hModel = MV1LoadModel("data/models/Character/Player/PC.mv1");
 	assert(hModel > 0);
 	int root = MV1SearchFrame(hModel, "root");
 	MV1SetFrameUserLocalMatrix(hModel, root, MGetRotY(DX_PI_F));
-	position = VECTOR3(0, 0, 0);
-	rotation = VECTOR3(0, 0, 0);
+	position = pos;
+	rotation = VECTOR3(0, rotY, 0);
 
 	animator = new Animator(hModel);
-	animator->AddFile(0, "data/models/Character/Player/Anim_Run.mv1", true);
-	animator->AddFile(1, "data/models/Character/Player/Anim_Neutral.mv1", true);
-	animator->AddFile(2, "data/models/Character/Player/Anim_Attack1.mv1", false);
-	animator->AddFile(3, "data/models/Character/Player/Anim_Attack2.mv1", false);
-	animator->AddFile(4, "data/models/Character/Player/Anim_Attack3.mv1", false);
-	animator->Play(1);
+	animator->AddFile(aRun, "data/models/Character/Player/Anim_Run.mv1", true);
+	animator->AddFile(aStand, "data/models/Character/Player/Anim_Neutral.mv1", true);
+	animator->AddFile(aAttack1, "data/models/Character/Player/Anim_Attack1.mv1", false);
+	animator->AddFile(aAttack2, "data/models/Character/Player/Anim_Attack2.mv1", false);
+	animator->AddFile(aAttack3, "data/models/Character/Player/Anim_Attack3.mv1", false);
+	animator->Play(aStand);
 
 	state = sNormal;
 	stateInst = new PlayerNormal(this);
+
+	hWeapon = MV1LoadModel("data/models/Character/Weapon/Sabel/Sabel.mv1");
+	assert(hWeapon > 0);
 }
 
 Player::~Player()
@@ -47,6 +50,20 @@ void Player::Update()
 	//カメラ位置は、回ってないプレイヤーとの相対位置＊プレイヤーの回転 ＋ プレイヤーの座標
 	VECTOR3 camPos = VECTOR3(0, 350, -500) * MGetRotY(rotation.y) + position;
 	SetCameraPositionAndTarget_UpVecY(camPos, position+VECTOR3(0, 250, 0));
+}
+
+void Player::Draw()
+{
+	Object3D::Draw();
+	// サーベルを表示
+	int wp = MV1SearchFrame(hModel, "wp");
+	MATRIX m = MV1GetFrameLocalWorldMatrix(hModel, wp);
+	MV1SetMatrix(hWeapon, m);
+	MV1DrawModel(hWeapon);
+
+	VECTOR3 p = VECTOR3(0, 0, 0) * m;
+	VECTOR3 p2 = VECTOR3(0, -100, 0) * m;
+	DrawLine3D(p2, p, GetColor(255, 0, 0));
 }
 
 void Player::ChangeState(State st)
@@ -127,9 +144,13 @@ void PlayerAttack1::Update()
 	{
 		player->ChangeState(Player::sNormal);
 	}
-	if (CheckHitKey(KEY_INPUT_SPACE))
+
+	if (player->animator->GetCurrentFrame() >= 8.5)
 	{
-		player->ChangeState(Player::sAttack2);
+		if (CheckHitKey(KEY_INPUT_SPACE))
+		{
+			player->ChangeState(Player::sAttack2);
+		}
 	}
 }
 
@@ -144,10 +165,22 @@ PlayerAttack2::~PlayerAttack2()
 
 void PlayerAttack2::Update()
 {
+	if (player->animator->IsFinish())
+	{
+		player->ChangeState(Player::sNormal);
+	}
+	if (player->animator->GetCurrentFrame() >= 8.5)
+	{
+		if (CheckHitKey(KEY_INPUT_SPACE))
+		{
+			player->ChangeState(Player::sAttack3);
+		}
+	}
 }
 
 PlayerAttack3::PlayerAttack3(Player* parent) : PlayerStateBase(parent)
 {
+	player->animator->Play(4);
 }
 
 PlayerAttack3::~PlayerAttack3()
@@ -156,4 +189,8 @@ PlayerAttack3::~PlayerAttack3()
 
 void PlayerAttack3::Update()
 {
+	if (player->animator->IsFinish())
+	{
+		player->ChangeState(Player::sNormal);
+	}
 }
