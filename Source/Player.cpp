@@ -1,6 +1,7 @@
 #include "Player.h"
 #include <assert.h>
 #include "Stage.h"
+#include "Goblin.h"
 
 Player::Player(VECTOR3 pos, float rotY)
 {
@@ -93,6 +94,23 @@ void Player::ChangeState(State st)
 	}
 }
 
+bool Player::Attack()
+{
+	int wp = MV1SearchFrame(hModel, "wp");
+	MATRIX m = MV1GetFrameLocalWorldMatrix(hModel, wp);
+
+	VECTOR3 p = VECTOR3(0, 0, 0) * m;
+	VECTOR3 p2 = VECTOR3(0, -100, 0) * m;
+
+	auto gobs = FindGameObjects<Goblin>();
+	for (auto g : gobs)
+	{
+		g->PlayerAttack(p, p2);
+	}
+
+	return false;
+}
+
 PlayerNormal::PlayerNormal(Player* parent) : PlayerStateBase(parent)
 {
 }
@@ -140,12 +158,18 @@ PlayerAttack1::~PlayerAttack1()
 
 void PlayerAttack1::Update()
 {
+	float frame = player->animator->GetCurrentFrame();
+	if (frame >= 3.5f && frame <= 8.5f)
+	{
+		player->Attack();
+	}
+
 	if (player->animator->IsFinish())
 	{
 		player->ChangeState(Player::sNormal);
 	}
 
-	if (player->animator->GetCurrentFrame() >= 8.5)
+	else if (player->animator->GetCurrentFrame() >= 8.5f)
 	{
 		if (CheckHitKey(KEY_INPUT_SPACE))
 		{
@@ -165,17 +189,20 @@ PlayerAttack2::~PlayerAttack2()
 
 void PlayerAttack2::Update()
 {
+	player->Attack();
+
 	if (player->animator->IsFinish())
 	{
 		player->ChangeState(Player::sNormal);
 	}
-	if (player->animator->GetCurrentFrame() >= 8.5)
+
+	/*else if (player->animator->GetCurrentFrame() >= 8.5)
 	{
 		if (CheckHitKey(KEY_INPUT_SPACE))
 		{
 			player->ChangeState(Player::sAttack3);
 		}
-	}
+	}*/
 }
 
 PlayerAttack3::PlayerAttack3(Player* parent) : PlayerStateBase(parent)
@@ -189,6 +216,8 @@ PlayerAttack3::~PlayerAttack3()
 
 void PlayerAttack3::Update()
 {
+	player->Attack();
+
 	if (player->animator->IsFinish())
 	{
 		player->ChangeState(Player::sNormal);

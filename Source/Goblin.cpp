@@ -1,8 +1,7 @@
 #include "Goblin.h"
 #include <assert.h>
-#include "Stage.h"
 #include "Player.h"
-#include "DxLib.h"
+
 
 namespace
 {
@@ -28,18 +27,18 @@ Goblin::Goblin(VECTOR3 pos, float rotY)
 
 	animator = new Animator(hModel);
 	animator->AddFile(aStand, "data/models/Character/Goblin/Anim_Neutral.mv1", true);
+	animator->AddFile(aRun, "data/models/Character/Goblin/Anim_Run.mv1", true);
 	animator->AddFile(aDamage, "data/models/Character/Goblin/Anim_Damage.mv1", true);
 	animator->Play(aStand);
 
-	//SetCameraPositionAndTarget_UpVecY(VECTOR3(0, 200, -400), VECTOR3(0, 200, -100));
-
-	//velocity = VECTOR3(0, 0, 0);
-
-	//cRot = VECTOR3(0, 0, 0);
+	capsule = new Capsule(VECTOR3(0, 120, 0), VECTOR3(0, 0, 0), 50);
+	state = sNormal;
 }
 
 Goblin::~Goblin()
 {
+	delete animator;
+	delete capsule;
 }
 
 void Goblin::Update()
@@ -50,18 +49,71 @@ void Goblin::Update()
 	case sNormal:
 		UpdateNormal();
 		break;
+	case sChase:
+		UpdateChase();
+		break;
 	case sDamage:
 		UpdateDamage();
 		break;
 	}
 }
 
-void Goblin::UpdateNormal()
+void Goblin::Draw()
 {
-	if (CheckHitKey(KEY_INPUT_UP))
+	Object3D::Draw();
+	// カプセルを表示
+
+	/*int wp = MV1SearchFrame(hModel, "wp");
+	MATRIX m = MV1GetFrameLocalWorldMatrix(hModel, wp);*/
+
+	VECTOR3 p1 = (capsule->top + position);
+	VECTOR3 p2 = (capsule->bottom + position);
+
+	DrawCapsule3D(p1, p2, capsule->radius, 10, COL_RED, COL_RED, FALSE);
+}
+
+bool Goblin::PlayerAttack(VECTOR3 pos1, VECTOR3 pos2)
+{
+	//線分pos1線分pos2と、capsuleの線分がcapsuleの半径より小さいか
+
+	VECTOR3 p1 = capsule->top + position;
+	VECTOR3 p2 = capsule->bottom + position;
+
+	float dist = Segment_Segment_MinLength(pos1, pos2, p1, p2);
+
+	if (dist < capsule->radius)
 	{
 		state = sDamage;
-		animator->Play(sDamage);
+		animator->Play(aDamage);
+
+		return true;
+	}
+
+	return false;
+}
+
+void Goblin::UpdateNormal()
+{
+	// Playerの気配を感じる
+	Player* p = FindGameObject<Player>();
+	VECTOR3 toPlayer = p->GetPosition() - position;  //自分(ゴブリン)からプレイヤーのベクトル
+	if (toPlayer.Size() < 100.0f)
+	{
+		animator->Play(aRun);
+		state = sChase;
+	}
+	//視野判定、半径10m、視野角60°の内側
+	else if (toPlayer.Size() < 1000.0f)
+	{
+		//二つのベクトルaとbの長さを1にする
+		VECTOR3 a = VECTOR3(0, 0, 1) * MGetRotY(rotation.y);
+		VECTOR3 b = toPlayer.Normalize(); //Normalizeがベクトルの長さを1にする関数
+		float ip = a.Dot(b);              // ipは内積の略
+		if (ip > cos(60 * DegToRad)) 
+		{
+			animator->Play(aRun);
+			state = sChase;
+		}
 	}
 }
 
@@ -72,6 +124,10 @@ void Goblin::UpdateDamage()
 		state = sNormal;
 		animator->Play(aStand);
 	}
+}
+
+void Goblin::UpdateChase()
+{
 }
 
 

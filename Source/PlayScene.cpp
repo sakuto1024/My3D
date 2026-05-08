@@ -7,9 +7,11 @@
 PlayScene::PlayScene()
 {
 	new Player(VECTOR3(0, 0, 0), 0);
+	new Golem(VECTOR3(-200, 100, 100), 180 * DegToRad);
+	new Goblin(VECTOR3(100, 100, 100), 180 * DegToRad);
+	new Goblin(VECTOR3(300, 100, 100), 180 * DegToRad);
+
 	new Stage();
-	new Golem(VECTOR3(0, 50, 0), 0);
-	new Goblin(VECTOR3(0, -50, 0), 0);
 }
 
 

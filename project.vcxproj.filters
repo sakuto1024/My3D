@@ -64,7 +64,9 @@
     <ClCompile Include="Source\Golem.cpp">
       <Filter>PlayScene</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Goblin.cpp" />
+    <ClCompile Include="Source\Goblin.cpp">
+      <Filter>PlayScene</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Screen.h" />

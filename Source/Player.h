@@ -79,4 +79,6 @@ private:
 	};
 
 	int hWeapon;
+
+	bool Attack();
 };
