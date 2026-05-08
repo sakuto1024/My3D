@@ -2,7 +2,6 @@
 #include <assert.h>
 #include "Player.h"
 
-
 namespace
 {
 	float SEARCH_PLAYER_DISTANCE = 2000.0f * 2000.0f;
@@ -23,6 +22,7 @@ Goblin::Goblin(VECTOR3 pos, float rotY)
 	int root = MV1SearchFrame(hModel, "root");
 	MV1SetFrameUserLocalMatrix(hModel, root, MGetRotY(DX_PI_F));
 	position = pos;
+	spawnPoint = pos;
 	rotation = VECTOR3(0, rotY, 0);
 
 	animator = new Animator(hModel);
@@ -51,6 +51,9 @@ void Goblin::Update()
 		break;
 	case sChase:
 		UpdateChase();
+		break;
+	case sGoBack:
+		UpdateGoBack();
 		break;
 	case sDamage:
 		UpdateDamage();
@@ -128,6 +131,60 @@ void Goblin::UpdateDamage()
 
 void Goblin::UpdateChase()
 {
+	Player* p = FindGameObject<Player>();
+	VECTOR3 toPlayer = p->GetPosition() - position;  //自分(ゴブリン)からプレイヤーのベクトル
+
+	position += VECTOR3(0, 0, 1) * MGetRotY(rotation.y) * 3.0f;
+	//右にいれば、角度を増やす
+
+	VECTOR3 right = VECTOR3(1, 0, 0) * MGetRotY(rotation.y);
+	VECTOR3 b = toPlayer.Normalize();
+
+	float ip = right.Dot(b);
+
+	if (ip > 0)
+	{
+		rotation.y += 1.0f * DegToRad;
+	}
+	//左にいれば、角度を減らす
+	else if (ip < 0)
+	{
+		rotation.y -= 1.0f * DegToRad;
+	}
+
+	VECTOR3 f = spawnPoint - position;
+	if (f.Size() > 1000.0f) //行動範囲(テリトリー)の外
+	{
+		state = sGoBack;
+	}
+	
+}
+
+void Goblin::UpdateGoBack()
+{
+	VECTOR3 back = spawnPoint - position;
+	position += VECTOR3(0, 0, 1) * MGetRotY(rotation.y) * 1.5f;
+
+	VECTOR3 right = VECTOR3(1, 0, 0) * MGetRotY(rotation.y);
+	VECTOR3 b = back.Normalize();
+
+	float ip = right.Dot(b);
+
+	if (ip > 0)
+	{
+		rotation.y += 1.0f * DegToRad;
+	}
+	//左にいれば、角度を減らす
+	else if (ip < 0)
+	{
+		rotation.y -= 1.0f * DegToRad;
+	}
+
+	if (back.Size() < 10.0f)
+	{
+		animator->Play(aStand);
+		state = sNormal;
+	}
 }
 
 

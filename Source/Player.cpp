@@ -128,6 +128,9 @@ void PlayerNormal::Update()
 		player->rotation.y -= 3.0f * DegToRad;
 	}
 	if (CheckHitKey(KEY_INPUT_W)) {
+
+		player->animator->Play(1);
+
 		//		position.x += sinf(rotation.y) * 5.0f;
 		//		position.z += cosf(rotation.y) * 5.0f;
 
@@ -145,6 +148,7 @@ void PlayerNormal::Update()
 		delete player->stateInst;
 		player->stateInst = new PlayerAttack1(player);*/
 	}
+
 }
 
 PlayerAttack1::PlayerAttack1(Player* parent) : PlayerStateBase(parent)
@@ -223,3 +227,4 @@ void PlayerAttack3::Update()
 		player->ChangeState(Player::sNormal);
 	}
 }
+

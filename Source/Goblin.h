@@ -14,27 +14,45 @@ public:
 	}
 };
 
+/// <summary>
+/// 
+/// </summary>
 class Goblin : public Object3D
 {
 public:
+	/// <summary>
+	/// コンストラクター
+	/// </summary>
+	/// <param name="pos">初期座標</param>
+	/// <param name="rotY">向き(ラジアン)</param>
 	Goblin(VECTOR3 pos, float rotY);
 	~Goblin();
 	void Update() override;
 	void Draw() override;
+
+	/// <summary>
+	/// プレイヤーからの攻撃を受ける
+	/// </summary>
+	/// <param name="pos1">線分の点1</param>
+	/// <param name="pos2">線分の点2</param>
+	/// <returns>当たってたらtrueを返す</returns>
 	bool PlayerAttack(VECTOR3 pos1, VECTOR3 pos2);
 private:
 	Animator* animator;
 	Capsule* capsule;
+	VECTOR3 spawnPoint;
 
 	enum State {
 		sNormal, //通常状態
 		sChase,  //プレイヤーを追う
+		sGoBack, //帰る
 		sDamage, //ダメージ
 	};
 
 	State state;
 	void UpdateNormal();
 	void UpdateChase();
+	void UpdateGoBack();
 	void UpdateDamage();
 
 
@@ -44,5 +62,6 @@ private:
 		aDamage
 	};
 };
+
 
 
