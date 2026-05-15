@@ -2,6 +2,8 @@
 #include <assert.h>
 #include "Stage.h"
 #include "Goblin.h"
+#include "Camera.h"
+#include "Pad.h"
 
 Player::Player(VECTOR3 pos, float rotY)
 {
@@ -45,9 +47,12 @@ void Player::Update()
 	if (stage->CollideRay(position + VECTOR3(0, 1000, 0), position + VECTOR3(0, -1000, 0), &hitPos)) {
 		position = hitPos;
 	}
-	//カメラ位置は、回ってないプレイヤーとの相対位置＊プレイヤーの回転 ＋ プレイヤーの座標
-	VECTOR3 camPos = VECTOR3(0, 350, -500) * MGetRotY(rotation.y) + position;
-	SetCameraPositionAndTarget_UpVecY(camPos, position + VECTOR3(0, 250, 0));
+	////カメラ位置は、回ってないプレイヤーとの相対位置＊プレイヤーの回転 ＋ プレイヤーの座標
+	//VECTOR3 camPos = VECTOR3(0, 350, -500) * MGetRotY(rotation.y) + position;
+	//SetCameraPositionAndTarget_UpVecY(camPos, position + VECTOR3(0, 250, 0));
+
+	Camera* cam = FindGameObject<Camera>();
+	cam->SetPlayerPosition(position);
 }
 
 void Player::Draw()
@@ -111,28 +116,64 @@ PlayerNormal::~PlayerNormal()
 
 void PlayerNormal::Update()
 {
-	if (CheckHitKey(KEY_INPUT_D)) {
-		player->rotation.y += 3.0f * DegToRad;
-	}
-	if (CheckHitKey(KEY_INPUT_A)) {
-		player->rotation.y -= 3.0f * DegToRad;
-	}
-	if (CheckHitKey(KEY_INPUT_W)) {
-		//		position.x += sinf(rotation.y) * 5.0f;
-		//		position.z += cosf(rotation.y) * 5.0f;
+	Pad* pad = FindGameObject<Pad>();
+	float lx = pad->LStickX();
+	float ly = pad->LStickY();
 
-		//		VECTOR3 velocity = VECTOR3(sinf(rotation.y), 0, cosf(rotation.y))*5.0f;
-		VECTOR3 velocity = VECTOR3(0, 0, 5) * MGetRotY(player->rotation.y);
-		//↑回ってない時の移動ベクトル × 回転行列
-		player->position += velocity;
+	if (lx != 0.0f || ly != 0.0f) //スティックを入れた
+	{
+		float angle = atan2f(lx, ly);
+		Camera* cam = FindGameObject<Camera>();
+		VECTOR3 vel = cam->Forward() * MGetRotY(angle) * 5.0f; //進むベクトル
+		VECTOR3 forward = VECTOR3(0, 0, 1) * MGetRotY(player->rotation.y); //今の、前ベクトル
+		VECTOR3 velNorm = vel.Normalize();
+		float c = velNorm.Dot(forward);
+		if (c >= cos(30.0f * DegToRad))
+		{
+			player->position += vel;
+			player->rotation.y = atan2f(vel.x, vel.z);
+		}
+		else
+		{
+			VECTOR3 right = VECTOR3(1, 0, 0) * MGetRotY(player->rotation.y);
+			float c = velNorm.Dot(right);
+			if (c > 0)
+			{
+				player->rotation.y += 30.0f * DegToRad;
+			}
+			else
+			{
+				player->rotation.y -= 30.0f + DegToRad;
+			}
+		}
+		
 		player->animator->Play(Player::aRun);
 	}
-	else {
+	else { //スティックを倒してない
 		player->animator->Play(Player::aStand);
 	}
-	if (CheckHitKey(KEY_INPUT_SPACE)) {
+	if (pad->Pushed(Pad::ATTACK)) {
 		player->ChangeState(Player::sAttack1);
 	}
+	
+	//if (CheckHitKey(KEY_INPUT_D)) {
+	//	//player->rotation.y += 3.0f * DegToRad;
+	//}
+	//if (CheckHitKey(KEY_INPUT_A)) {
+	////	player->rotation.y -= 3.0f * DegToRad;
+	//}
+	//if (CheckHitKey(KEY_INPUT_W)) {
+	//	//Camera* camera = FindGameObject<Camera>();
+	//	//player->position += camera->Forward() * 5.0f;
+	//	//		position.x += sinf(rotation.y) * 5.0f;
+	//	//		position.z += cosf(rotation.y) * 5.0f;
+
+	//	//VECTOR3 velocity = VECTOR3(sinf(rotation.y), 0, cosf(rotation.y))*5.0f;
+	//	//VECTOR3 velocity = VECTOR3(0, 0, 5) * MGetRotY(player->rotation.y);
+	//	//↑回ってない時の移動ベクトル × 回転行列
+	//	//player->position += velocity;
+	//	
+	//}
 }
 
 PlayerAttack1::PlayerAttack1(Player* parent) : PlayerStateBase(parent)

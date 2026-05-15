@@ -3,6 +3,7 @@
 #include "Stage.h"
 #include "Golem.h"
 #include "Goblin.h"
+#include "Camera.h"
 
 PlayScene::PlayScene()
 {
@@ -12,6 +13,7 @@ PlayScene::PlayScene()
 	new Goblin(VECTOR3(300, 100, 100), 180 * DegToRad);
 
 	new Stage();
+	new Camera();
 }
 
 

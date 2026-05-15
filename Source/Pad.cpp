@@ -4,6 +4,7 @@
 
 Pad::Pad()
 {
+	DontDestroyOnSceneChange();
 }
 
 Pad::~Pad()
@@ -14,6 +15,45 @@ void Pad::Update()
 {
 	GetJoypadXInputState(DX_INPUT_PAD1, &inputState);
 
+	if (CheckHitKey(KEY_INPUT_D))
+	{
+		inputState.ThumbLX = 32767;
+	}
+	if (CheckHitKey(KEY_INPUT_A))
+	{
+		inputState.ThumbLX = -32767;
+	}
+	if (CheckHitKey(KEY_INPUT_W))
+	{
+		inputState.ThumbLY = 32767;
+	}
+	if (CheckHitKey(KEY_INPUT_S))
+	{
+		inputState.ThumbLY = -32767;
+	}
+
+	if (CheckHitKey(KEY_INPUT_RIGHT))
+	{
+		inputState.ThumbRX = 32767;
+	}
+	if (CheckHitKey(KEY_INPUT_LEFT))
+	{
+		inputState.ThumbRX = -32767;
+	}
+	if (CheckHitKey(KEY_INPUT_UP))
+	{
+		inputState.ThumbRY = 32767;
+	}
+	if (CheckHitKey(KEY_INPUT_DOWN))
+	{
+		inputState.ThumbRY = -32767;
+	}
+
+	if (CheckHitKey(KEY_INPUT_SPACE))
+	{
+		inputState.Buttons[ATTACK] = 1;
+	}
+
 	ImGui::Begin("PAD");
 	int x = inputState.ThumbLX;
 	int y = inputState.ThumbLY;
@@ -22,11 +62,44 @@ void Pad::Update()
 	ImGui::End();
 }
 
+float IntToRange(int n)
+{
+	float ret = n / 32767.0f;
+	if (ret < -1.0f)
+		ret = -1.0f;
+	if (ret > -0.2 && ret < 0.2f)
+	{
+		ret = 0.0f;  //中央付近を無視
+	}
+	return ret;
+}
+
 float Pad::LStickX()
 {
-	int x = inputState.ThumbLX;
-
-	x = 
-
-	return x;
+	return IntToRange(inputState.ThumbLX);
 }
+
+float Pad::LStickY()
+{
+	return IntToRange(inputState.ThumbLY);
+}
+
+float Pad::RStickX()
+{
+	return IntToRange(inputState.ThumbRX);
+}
+
+float Pad::RStickY()
+{
+	return IntToRange(inputState.ThumbRY);
+}
+
+bool Pad::Pushed(int id)
+{
+	return inputState.Buttons[id] != 0;
+}
+
+
+
+
+

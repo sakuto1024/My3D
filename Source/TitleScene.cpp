@@ -3,7 +3,6 @@
 
 TitleScene::TitleScene()
 {
-	new Pad();
 }
 
 TitleScene::~TitleScene()
@@ -21,7 +20,7 @@ void TitleScene::Update()
 
 	Pad* pad = FindGameObject<Pad>();
 
-	if (pad->LStickX() >= 0.9f)
+	if (pad->LStickX() >= 0.9)
 	{
 		SceneManager::ChangeScene("PLAY");
 	}

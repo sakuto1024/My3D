@@ -1,8 +1,7 @@
 #include "Golem.h"
 #include <assert.h>
-#include "Stage.h"
 #include "Player.h"
-#include "DxLib.h"
+#include "Stage.h"
 
 namespace
 {
@@ -13,33 +12,34 @@ namespace
 	const float STAGE_MIN_X = -5300.0f;
 	const float STAGE_MAX_Z = 4800.0f;
 	const float STAGE_MIN_Z = -6600.0f;
-	
+
 }
 
 
 Golem::Golem(VECTOR3 pos, float rotY)
 {
-	hModel = MV1LoadModel("data/models/Character/Golem/golem.mv1");
+	hModel = MV1LoadModel("data/models/Character/Golem/Golem.mv1");
 	assert(hModel > 0);
 	int root = MV1SearchFrame(hModel, "root");
 	MV1SetFrameUserLocalMatrix(hModel, root, MGetRotY(DX_PI_F));
 	position = pos;
+	spawnPoint = pos;
 	rotation = VECTOR3(0, rotY, 0);
 
 	animator = new Animator(hModel);
 	animator->AddFile(aStand, "data/models/Character/Golem/Anim_Neutral.mv1", true);
+	animator->AddFile(aRun, "data/models/Character/Golem/Anim_Walk.mv1", true);
 	animator->AddFile(aDamage, "data/models/Character/Golem/Anim_Down.mv1", true);
 	animator->Play(aStand);
 
-	//SetCameraPositionAndTarget_UpVecY(VECTOR3(0, 200, -400), VECTOR3(0, 200, -100));
-
-	//velocity = VECTOR3(0, 0, 0);
-
-	//cRot = VECTOR3(0, 0, 0);
+	capsule = new CapsuleG(VECTOR3(0, 120, 0), VECTOR3(0, 0, 0), 50);
+	state = sNormal;
 }
 
 Golem::~Golem()
 {
+	delete animator;
+	delete capsule;
 }
 
 void Golem::Update()
@@ -50,18 +50,81 @@ void Golem::Update()
 	case sNormal:
 		UpdateNormal();
 		break;
+	case sChase:
+		UpdateChase();
+		break;
+	case sGoBack:
+		UpdateGoBack();
+		break;
 	case sDamage:
 		UpdateDamage();
 		break;
 	}
+
+	// 地面との当たり判定
+	Stage* stage = FindGameObject<Stage>();
+	VECTOR3 hitPos;
+	if (stage->CollideRay(position + VECTOR3(0, 1000, 0), position + VECTOR3(0, -1000, 0), &hitPos)) {
+		position = hitPos;
+	}
+}
+
+void Golem::Draw()
+{
+	Object3D::Draw();
+	// カプセルを表示
+
+	/*int wp = MV1SearchFrame(hModel, "wp");
+	MATRIX m = MV1GetFrameLocalWorldMatrix(hModel, wp);*/
+
+	VECTOR3 p1 = (capsule->top + position);
+	VECTOR3 p2 = (capsule->bottom + position);
+
+	DrawCapsule3D(p1, p2, capsule->radius, 10, COL_RED, COL_RED, FALSE);
+}
+
+bool Golem::PlayerAttack(VECTOR3 pos1, VECTOR3 pos2)
+{
+	//線分pos1線分pos2と、CapsuleGの線分がCapsuleGの半径より小さいか
+
+	VECTOR3 p1 = capsule->top + position;
+	VECTOR3 p2 = capsule->bottom + position;
+
+	float dist = Segment_Segment_MinLength(pos1, pos2, p1, p2);
+
+	if (dist < capsule->radius)
+	{
+		state = sDamage;
+		animator->Play(aDamage);
+
+		return true;
+	}
+
+	return false;
 }
 
 void Golem::UpdateNormal()
 {
-	if (CheckHitKey(KEY_INPUT_UP))
+	// Playerの気配を感じる
+	Player* p = FindGameObject<Player>();
+	VECTOR3 toPlayer = p->GetPosition() - position;  //自分(ゴブリン)からプレイヤーのベクトル
+	if (toPlayer.Size() < 100.0f)
 	{
-		state = sDamage;
-		animator->Play(sDamage);
+		animator->Play(aRun);
+		state = sChase;
+	}
+	//視野判定、半径10m、視野角60°の内側
+	else if (toPlayer.Size() < 1000.0f)
+	{
+		//二つのベクトルaとbの長さを1にする
+		VECTOR3 a = VECTOR3(0, 0, 1) * MGetRotY(rotation.y);
+		VECTOR3 b = toPlayer.Normalize(); //Normalizeがベクトルの長さを1にする関数
+		float ip = a.Dot(b);              // ipは内積の略
+		if (ip > cos(60 * DegToRad))
+		{
+			animator->Play(aRun);
+			state = sChase;
+		}
 	}
 }
 
@@ -71,6 +134,64 @@ void Golem::UpdateDamage()
 	{
 		state = sNormal;
 		animator->Play(aStand);
+	}
+}
+
+void Golem::UpdateChase()
+{
+	Player* p = FindGameObject<Player>();
+	VECTOR3 toPlayer = p->GetPosition() - position;  //自分(ゴブリン)からプレイヤーのベクトル
+
+	position += VECTOR3(0, 0, 1) * MGetRotY(rotation.y) * 3.0f;
+	//右にいれば、角度を増やす
+
+	VECTOR3 right = VECTOR3(1, 0, 0) * MGetRotY(rotation.y);
+	VECTOR3 b = toPlayer.Normalize();
+
+	float ip = right.Dot(b);
+
+	if (ip > 0)
+	{
+		rotation.y += 1.0f * DegToRad;
+	}
+	//左にいれば、角度を減らす
+	else if (ip < 0)
+	{
+		rotation.y -= 1.0f * DegToRad;
+	}
+
+	VECTOR3 f = spawnPoint - position;
+	if (f.Size() > 1000.0f) //行動範囲(テリトリー)の外
+	{
+		state = sGoBack;
+	}
+
+}
+
+void Golem::UpdateGoBack()
+{
+	VECTOR3 back = spawnPoint - position;
+	position += VECTOR3(0, 0, 1) * MGetRotY(rotation.y) * 1.5f;
+
+	VECTOR3 right = VECTOR3(1, 0, 0) * MGetRotY(rotation.y);
+	VECTOR3 b = back.Normalize();
+
+	float ip = right.Dot(b);
+
+	if (ip > 0)
+	{
+		rotation.y += 1.0f * DegToRad;
+	}
+	//左にいれば、角度を減らす
+	else if (ip < 0)
+	{
+		rotation.y -= 1.0f * DegToRad;
+	}
+
+	if (back.Size() < 10.0f)
+	{
+		animator->Play(aStand);
+		state = sNormal;
 	}
 }
 
