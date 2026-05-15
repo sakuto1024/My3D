@@ -1,6 +1,7 @@
 #include "Goblin.h"
 #include <assert.h>
 #include "Player.h"
+#include "Stage.h"
 
 namespace
 {
@@ -58,6 +59,13 @@ void Goblin::Update()
 	case sDamage:
 		UpdateDamage();
 		break;
+	}
+
+	// 地面との当たり判定
+	Stage* stage = FindGameObject<Stage>();
+	VECTOR3 hitPos;
+	if (stage->CollideRay(position + VECTOR3(0, 1000, 0), position + VECTOR3(0, -1000, 0), &hitPos)) {
+		position = hitPos;
 	}
 }
 

@@ -34,12 +34,10 @@ Player::~Player()
 
 void Player::Update()
 {
-	//アニメーション再生
+	// アニメーション再生
 	animator->Update();
 
 	stateInst->Update();
-
-	
 
 	// 地面との当たり判定
 	Stage* stage = FindGameObject<Stage>();
@@ -47,10 +45,9 @@ void Player::Update()
 	if (stage->CollideRay(position + VECTOR3(0, 1000, 0), position + VECTOR3(0, -1000, 0), &hitPos)) {
 		position = hitPos;
 	}
-
 	//カメラ位置は、回ってないプレイヤーとの相対位置＊プレイヤーの回転 ＋ プレイヤーの座標
 	VECTOR3 camPos = VECTOR3(0, 350, -500) * MGetRotY(rotation.y) + position;
-	SetCameraPositionAndTarget_UpVecY(camPos, position+VECTOR3(0, 250, 0));
+	SetCameraPositionAndTarget_UpVecY(camPos, position + VECTOR3(0, 250, 0));
 }
 
 void Player::Draw()
@@ -69,14 +66,11 @@ void Player::Draw()
 
 void Player::ChangeState(State st)
 {
-	if (state != st)
-	{
-		if (stateInst != nullptr)
-		{
+	if (state != st) {
+		if (stateInst != nullptr) {
 			delete stateInst;
 		}
-		switch (st)
-		{
+		switch (st) {
 		case sNormal:
 			stateInst = new PlayerNormal(this);
 			break;
@@ -98,16 +92,12 @@ bool Player::Attack()
 {
 	int wp = MV1SearchFrame(hModel, "wp");
 	MATRIX m = MV1GetFrameLocalWorldMatrix(hModel, wp);
-
 	VECTOR3 p = VECTOR3(0, 0, 0) * m;
 	VECTOR3 p2 = VECTOR3(0, -100, 0) * m;
-
 	auto gobs = FindGameObjects<Goblin>();
-	for (auto g : gobs)
-	{
+	for (auto g : gobs) {
 		g->PlayerAttack(p, p2);
 	}
-
 	return false;
 }
 
@@ -128,9 +118,6 @@ void PlayerNormal::Update()
 		player->rotation.y -= 3.0f * DegToRad;
 	}
 	if (CheckHitKey(KEY_INPUT_W)) {
-
-		player->animator->Play(1);
-
 		//		position.x += sinf(rotation.y) * 5.0f;
 		//		position.z += cosf(rotation.y) * 5.0f;
 
@@ -138,17 +125,14 @@ void PlayerNormal::Update()
 		VECTOR3 velocity = VECTOR3(0, 0, 5) * MGetRotY(player->rotation.y);
 		//↑回ってない時の移動ベクトル × 回転行列
 		player->position += velocity;
+		player->animator->Play(Player::aRun);
 	}
-
-	if (CheckHitKey(KEY_INPUT_SPACE))
-	{
+	else {
+		player->animator->Play(Player::aStand);
+	}
+	if (CheckHitKey(KEY_INPUT_SPACE)) {
 		player->ChangeState(Player::sAttack1);
-
-		/*player->state = Player::sAttack1;
-		delete player->stateInst;
-		player->stateInst = new PlayerAttack1(player);*/
 	}
-
 }
 
 PlayerAttack1::PlayerAttack1(Player* parent) : PlayerStateBase(parent)
@@ -163,20 +147,14 @@ PlayerAttack1::~PlayerAttack1()
 void PlayerAttack1::Update()
 {
 	float frame = player->animator->GetCurrentFrame();
-	if (frame >= 3.5f && frame <= 8.5f)
-	{
+	if (frame >= 3.5f && frame <= 8.5f) {
 		player->Attack();
 	}
-
-	if (player->animator->IsFinish())
-	{
+	if (player->animator->IsFinish()) {
 		player->ChangeState(Player::sNormal);
 	}
-
-	else if (player->animator->GetCurrentFrame() >= 8.5f)
-	{
-		if (CheckHitKey(KEY_INPUT_SPACE))
-		{
+	else if (player->animator->GetCurrentFrame() >= 8.5f) {
+		if (CheckHitKey(KEY_INPUT_SPACE)) {
 			player->ChangeState(Player::sAttack2);
 		}
 	}
@@ -184,7 +162,7 @@ void PlayerAttack1::Update()
 
 PlayerAttack2::PlayerAttack2(Player* parent) : PlayerStateBase(parent)
 {
-	player->animator->Play(3);
+	player->animator->Play(Player::aAttack2);
 }
 
 PlayerAttack2::~PlayerAttack2()
@@ -194,24 +172,19 @@ PlayerAttack2::~PlayerAttack2()
 void PlayerAttack2::Update()
 {
 	player->Attack();
-
-	if (player->animator->IsFinish())
-	{
+	if (player->animator->IsFinish()) {
 		player->ChangeState(Player::sNormal);
 	}
-
-	/*else if (player->animator->GetCurrentFrame() >= 8.5)
-	{
-		if (CheckHitKey(KEY_INPUT_SPACE))
-		{
+	else if (player->animator->GetCurrentFrame() >= 8.5f) {
+		if (CheckHitKey(KEY_INPUT_SPACE)) {
 			player->ChangeState(Player::sAttack3);
 		}
-	}*/
+	}
 }
 
 PlayerAttack3::PlayerAttack3(Player* parent) : PlayerStateBase(parent)
 {
-	player->animator->Play(4);
+	player->animator->Play(Player::aAttack3);
 }
 
 PlayerAttack3::~PlayerAttack3()
@@ -221,10 +194,7 @@ PlayerAttack3::~PlayerAttack3()
 void PlayerAttack3::Update()
 {
 	player->Attack();
-
-	if (player->animator->IsFinish())
-	{
+	if (player->animator->IsFinish()) {
 		player->ChangeState(Player::sNormal);
 	}
 }
-
