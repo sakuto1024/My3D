@@ -3,6 +3,7 @@
 Object3D::Object3D()
 {
 	hModel = -1;
+	scale = VECTOR3(1, 1, 1);
 }
 
 Object3D::~Object3D()
@@ -18,9 +19,13 @@ void Object3D::Draw()
 //	MV1SetRotationXYZ(hModel, rotation);
 //	MV1SetPosition(hModel, position);
 
+	MATRIX mRotX = MGetRotX(rotation.x);
 	MATRIX mRotY = MGetRotY(rotation.y);
+	MATRIX mRotZ = MGetRotZ(rotation.z);
 	MATRIX mTrans = MGetTranslate(position);
-	MATRIX mat = mRotY * mTrans; // ‰ñ‚µ‚Ä‚©‚çˆÚ“®
+	MATRIX mScale = MGetScale(scale);
+
+	MATRIX mat = mScale * mRotZ * mRotX * mRotY * mTrans; // ‰ñ‚µ‚Ä‚©‚çˆÚ“®
 	MV1SetMatrix(hModel, mat);
 	MV1DrawModel(hModel);
 }

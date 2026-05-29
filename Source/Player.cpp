@@ -43,8 +43,11 @@ void Player::Update()
 
 	// 地面との当たり判定
 	Stage* stage = FindGameObject<Stage>();
+	VECTOR3 pushVec = stage->CollideSphere(position + VECTOR3(0, 60, 0), 50);
+	position += pushVec;
+
 	VECTOR3 hitPos;
-	if (stage->CollideRay(position + VECTOR3(0, 1000, 0), position + VECTOR3(0, -1000, 0), &hitPos)) {
+	if (stage->CollideRay(position + VECTOR3(0, 20, 0), position + VECTOR3(0, -1000, 0), &hitPos)) {
 		position = hitPos;
 	}
 	////カメラ位置は、回ってないプレイヤーとの相対位置＊プレイヤーの回転 ＋ プレイヤーの座標
