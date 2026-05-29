@@ -152,7 +152,7 @@ void PlayerNormal::Update()
 	else { //スティックを倒してない
 		player->animator->Play(Player::aStand);
 	}
-	if (pad->Pushed(Pad::ATTACK)) {
+	if (pad->PushTrigger(Pad::ATTACK)) {
 		player->ChangeState(Player::sAttack1);
 	}
 	

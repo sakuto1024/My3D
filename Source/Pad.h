@@ -11,7 +11,9 @@ public:
 	float RStickX();  //Rスティックを横に倒した量(-1.0～1.0)
 	float RStickY();  //Rスティックを縦に倒した量(-1.0～1.0)
 	bool Pushed(int id); //idのボタンを押しているか
+	bool PushTrigger(int id);  //idのボタンを押した瞬間か
 	static const int ATTACK = XINPUT_BUTTON_RIGHT_SHOULDER;
 private:
 	XINPUT_STATE inputState;
+	XINPUT_STATE prevState;
 };

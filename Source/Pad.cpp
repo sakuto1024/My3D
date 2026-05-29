@@ -13,6 +13,7 @@ Pad::~Pad()
 
 void Pad::Update()
 {
+	prevState = inputState;
 	GetJoypadXInputState(DX_INPUT_PAD1, &inputState);
 
 	if (CheckHitKey(KEY_INPUT_D))
@@ -97,6 +98,11 @@ float Pad::RStickY()
 bool Pad::Pushed(int id)
 {
 	return inputState.Buttons[id] != 0;
+}
+
+bool Pad::PushTrigger(int id)
+{
+	return prevState.Buttons[id] == 0 && inputState.Buttons[id] != 0;
 }
 
 
