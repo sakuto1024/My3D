@@ -2,6 +2,8 @@
 #include "Object3D.h"
 #include "Animator.h"
 
+class Goblin;
+
 class Player;
 
 class PlayerStateBase {
@@ -9,6 +11,7 @@ public:
 	PlayerStateBase(Player* parent) { player = parent; }
 	virtual ~PlayerStateBase() {}
 	virtual void Update() {}
+	Goblin* FindTarget();
 protected:
 	Player* player;
 };

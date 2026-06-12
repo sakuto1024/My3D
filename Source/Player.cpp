@@ -75,6 +75,8 @@ void Player::Draw()
 	DrawLine3D(p2, p, GetColor(255, 0, 0));
 
 	DrawSphere3D(position + VECTOR3(0, 60, 0), 50, 20, GetColor(255, 0, 0), GetColor(255, 0, 0), 0);
+
+	DrawFormatString(400, 100, GetColor(255, 255, 255), "Player %f, %f, %f", position.x, position.y, position.z);
 }
 
 void Player::ChangeState(State st)
@@ -109,7 +111,11 @@ bool Player::Attack()
 	VECTOR3 p2 = VECTOR3(0, -100, 0) * m;
 	auto gobs = FindGameObjects<Goblin>();
 	for (auto g : gobs) {
-		g->PlayerAttack(p, p2);
+		if (g->PlayerAttack(p, p2)) {
+			Camera* cam = FindGameObject<Camera>();
+
+			cam->Shake();
+		}
 	}
 	return false;
 }
@@ -162,6 +168,9 @@ void PlayerNormal::Update()
 	}
 	if (pad->PushTrigger(Pad::ATTACK)) {
 		player->ChangeState(Player::sAttack1);
+
+		Camera* cam = FindGameObject<Camera>();
+		cam->Delay();
 	}
 	
 	//if (CheckHitKey(KEY_INPUT_D)) {
@@ -195,7 +204,28 @@ PlayerAttack1::~PlayerAttack1()
 
 void PlayerAttack1::Update()
 {
+	
 	float frame = player->animator->GetCurrentFrame();
+	if (frame <= 3.5) {
+
+		//  frame‚ª3.5‚Ü‚Å‚ÌŽž‚É100“¥‚Ýž‚Þ
+		Goblin* g = FindTarget();
+	
+		if (g != nullptr) {
+			VECTOR3 v = g->GetPosition() - player->GetPosition();
+			v = v.Normalize();
+			VECTOR3 playerTarget = g->GetPosition() - v * 100.0f;
+			float rate = frame / 3.5f;  //rate‚Í0.0`1.0‚É‚È‚é
+			player->position = (playerTarget - player->position) * rate + player->position;
+			player->rotation.y = atan2(v.x, v.z);
+		}
+		else {
+			VECTOR3 playerTarget = player->position + player->Forward() * 100.0f;
+			float rate = frame / 3.5f;  //rate‚Í0.0`1.0‚É‚È‚é
+			player->position = (playerTarget - player->position) * rate + player->position;
+		}
+	}
+
 	if (frame >= 3.5f && frame <= 8.5f) {
 		player->Attack();
 	}
@@ -246,4 +276,28 @@ void PlayerAttack3::Update()
 	if (player->animator->IsFinish()) {
 		player->ChangeState(Player::sNormal);
 	}
+}
+
+Goblin* PlayerStateBase::FindTarget()
+{
+	Goblin* ret = nullptr;
+
+	float minDist = 300.0f;
+	std::list<Goblin*> gobs = FindGameObjects<Goblin>();
+
+	for (Goblin* g : gobs) {
+		//ðŒ‚É‡‚Á‚½‚à‚Ì‚ð’T‚µ‚ÄAret‚É‘ã“ü‚·‚é
+	
+		//‹ß‚¢‚à‚Ì‚ÅAŽ‹–ì“à
+		VECTOR3 v = g->GetPosition() - player->GetPosition();
+
+		if (v.Size() < minDist) {
+			float ang = player->Forward().Dot(v.Normalize());
+			if (ang >= cosf(30.0f * DegToRad)) {
+				minDist = v.Size();
+				ret = g;
+			}
+		}
+	}
+	return ret;
 }

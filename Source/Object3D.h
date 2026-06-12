@@ -8,6 +8,7 @@ public:
 	virtual ~Object3D();
 	virtual void Draw() override;
 	VECTOR3 GetPosition() { return position; }
+	VECTOR3 Forward();
 protected:
 	int hModel;
 	VECTOR3 position;

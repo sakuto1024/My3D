@@ -62,11 +62,11 @@ void Goblin::Update()
 	}
 
 	// 地面との当たり判定
-	Stage* stage = FindGameObject<Stage>();
+	/*Stage* stage = FindGameObject<Stage>();
 	VECTOR3 hitPos;
 	if (stage->CollideRay(position + VECTOR3(0, 1000, 0), position + VECTOR3(0, -1000, 0), &hitPos)) {
 		position = hitPos;
-	}
+	}*/
 }
 
 void Goblin::Draw()
@@ -130,7 +130,27 @@ void Goblin::UpdateNormal()
 
 void Goblin::UpdateDamage()
 {
+	float frame = animator->GetCurrentFrame();
+
+	if (frame <= 7.0f) {
+		Player* p = FindGameObject<Player>();
+		VECTOR3 v = p->GetPosition() - position;
+		rotation.y = atan2(v.x, v.z);
+
+		//v = v.Normalize();
+
+		VECTOR3 target = position - Forward() * 50.0f;
+		float rate = frame / 7.0f;  //rateは0.0～1.0になる
+		position = (target - position) * rate + position;
+	}
+
 	if (animator->IsFinish())
+	{
+		state = sNormal;
+		animator->Play(aStand);
+	}
+
+	if (frame >= 19.0f)
 	{
 		state = sNormal;
 		animator->Play(aStand);
@@ -142,7 +162,7 @@ void Goblin::UpdateChase()
 	Player* p = FindGameObject<Player>();
 	VECTOR3 toPlayer = p->GetPosition() - position;  //自分(ゴブリン)からプレイヤーのベクトル
 
-	position += VECTOR3(0, 0, 1) * MGetRotY(rotation.y) * 3.0f;
+	position += Forward() * 3.0f;
 	//右にいれば、角度を増やす
 
 	VECTOR3 right = VECTOR3(1, 0, 0) * MGetRotY(rotation.y);

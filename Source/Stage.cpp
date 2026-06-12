@@ -6,6 +6,9 @@
 #include "Goblin.h"
 #include "Golem.h"
 #include "StageObject.h"
+#include "../ImGui/imgui.h"
+
+#define DEBUG_MODE true
 
 Stage::Stage()
 {
@@ -169,7 +172,13 @@ void Stage::ReadMappingData(int stageNo)
 	{
 		ObjectInfo obj;
 		ifs.read((char*)&obj, sizeof(obj));
+#if !DEBUG_MODE
 		new StageObject(obj.id, obj.position, obj.rotation, obj.scale);
+#endif
 	}
 	ifs.close();
+#if DEBUG_MODE
+	new Goblin(VECTOR3(80, 103, 440), 0);
+	new Goblin(VECTOR3(210, 103, 640), 0);
+#endif
 }
