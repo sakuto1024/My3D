@@ -39,3 +39,28 @@ bool StageObject::CollideRay(VECTOR3 start, VECTOR3 end, VECTOR3* hit)
 	}
 	return false;
 }
+
+VECTOR3 StageObject::CollideSphere(VECTOR3 center, float radius)
+{
+	VECTOR3 ret = VECTOR3(0, 0, 0);
+
+	MV1_COLL_RESULT_POLY_DIM result = MV1CollCheck_Sphere(hHitModel, -1, center, radius);
+	for (int i = 0; i < result.HitNum; i++) {
+		if (result.Dim[i].Normal.y > cosf(30.0f * DegToRad))
+			continue;
+		//ToDo:横向きの壁には充てるけど、上向きの壁には当てない
+		//result.Dim[i].HitPosition; //あたった座標
+		VECTOR3 pushDir = center - result.Dim[i].HitPosition;
+		float dist = pushDir.Size();  //中心から壁までの距離
+		VECTOR3 push = pushDir.Normalize() * (radius - dist);
+		//return push;  //ToDo:複数のポリゴンのうち一番長いものを返すべき
+		//pudhがretより長ければ、ret = push;
+
+		if (push.Size() > ret.Size()) {
+			ret = push;
+		}
+	}
+
+	MV1CollResultPolyDimTerminate(result);
+	return ret;
+}

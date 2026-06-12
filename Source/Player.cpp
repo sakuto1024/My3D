@@ -45,6 +45,9 @@ void Player::Update()
 	Stage* stage = FindGameObject<Stage>();
 	VECTOR3 pushVec = stage->CollideSphere(position + VECTOR3(0, 60, 0), 50);
 	position += pushVec;
+	//‚à‚¤ˆê‰ñ‚â‚é
+	pushVec = stage->CollideSphere(position + VECTOR3(0, 60, 0), 50);
+	position += pushVec;
 
 	VECTOR3 hitPos;
 	if (stage->CollideRay(position + VECTOR3(0, 20, 0), position + VECTOR3(0, -1000, 0), &hitPos)) {
@@ -70,6 +73,8 @@ void Player::Draw()
 	VECTOR3 p = VECTOR3(0, 0, 0) * m;
 	VECTOR3 p2 = VECTOR3(0, -100, 0) * m;
 	DrawLine3D(p2, p, GetColor(255, 0, 0));
+
+	DrawSphere3D(position + VECTOR3(0, 60, 0), 50, 20, GetColor(255, 0, 0), GetColor(255, 0, 0), 0);
 }
 
 void Player::ChangeState(State st)

@@ -13,6 +13,8 @@ TitleScene::TitleScene()
 	STR str;
 	str.i1 = 1000;
 	str.i2 = 500;
+	
+
 	fs.write((char*)&str, sizeof(str));
 	fs.close();  //ファイルを閉じる
 

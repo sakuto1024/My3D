@@ -40,25 +40,21 @@ bool Stage::CollideRay(VECTOR3 start, VECTOR3 end, VECTOR3* hit)
 		ret = true;
 	}
 	std::list<StageObject*> objs = FindGameObjects<StageObject>();
-	for (StageObject* ob : objs)
-	{
+	for (StageObject* ob : objs){
 		VECTOR3 hitPos;
 		bool res = ob->CollideRay(start, end, &hitPos);
-		if (res)
-		{
+		if (res){
 			//  tmpPosと、hitPosで、startに近いほうをtmpPosに代入する
 			float tmpFar = VSize(tmpPos - start);
 			float hitFar = VSize(hitPos - start);
 
-			if (hitFar < tmpFar)
-			{
+			if (hitFar < tmpFar){
 				tmpPos = hitPos;
 			}
 			ret = res;
 		}
 	}
-	if (ret && hit != nullptr)
-	{
+	if (ret && hit != nullptr){
 		*hit = tmpPos;
 	}
 	return ret;
@@ -66,17 +62,37 @@ bool Stage::CollideRay(VECTOR3 start, VECTOR3 end, VECTOR3* hit)
 
 VECTOR3 Stage::CollideSphere(VECTOR3 center, float radius)
 {
+	VECTOR3 ret = VECTOR3(0, 0, 0);
+
 	MV1_COLL_RESULT_POLY_DIM result = MV1CollCheck_Sphere(hModel, -1, center, radius);
 	for (int i = 0; i < result.HitNum; i++) {
+		if (result.Dim[i].Normal.y > cosf(30.0f * DegToRad))
+			continue;
 		//ToDo:横向きの壁には充てるけど、上向きの壁には当てない
 		//result.Dim[i].HitPosition; //あたった座標
-		VECTOR3 pushDir = result.Dim[i].HitPosition - center;
+		VECTOR3 pushDir = center - result.Dim[i].HitPosition;
 		float dist = pushDir.Size();  //中心から壁までの距離
 		VECTOR3 push = pushDir.Normalize() * (radius - dist);
-		return push;  //ToDo:複数のポリゴンのうち一番長いものを返すべき
+		//return push;  //ToDo:複数のポリゴンのうち一番長いものを返すべき
+		//pudhがretより長ければ、ret = push;
+
+		if (push.Size() > ret.Size()) {
+			ret = push;
+		}
 	}
 
-	return VECTOR3();
+	MV1CollResultPolyDimTerminate(result);
+	//StageObjectもみる
+	std::list<StageObject*> objs = FindGameObjects<StageObject>();
+	for (StageObject* ob : objs) {
+		VECTOR3 push = ob->CollideSphere(center, radius);
+
+		if (push.Size() > ret.Size()){
+			ret = push;
+		}
+	}
+
+	return ret;
 }
 
 void Stage::ReadMappingData(int stageNo)
