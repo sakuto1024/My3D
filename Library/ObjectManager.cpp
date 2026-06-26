@@ -9,6 +9,10 @@ namespace
 	bool needSortDraw;
 	GameObject* running;
 	int shadowMap;
+	bool shadowDrawing = false;  //影を描画していればtrue
+	VECTOR lightDir = VECTOR3(1, -1, 0);  //ライトの向き
+	VECTOR boxMin = VECTOR3(-1000, -1, -1000);
+	VECTOR3 boxMax = VECTOR3(1000, 1000, 1000);
 };
 
 void ShadowInit(){  //影表示のための設定
@@ -16,14 +20,15 @@ void ShadowInit(){  //影表示のための設定
 }
 
 void ShadowPreDraw() {  //影を描画 (シャドウマップへ描画) する前にやること
-	SetShadowMapDrawArea(shadowMap, VECTOR3(-1000, -1, -1000), VECTOR3(1000, 1000, 1000));
-	SetShadowMapLightDirection(shadowMap, VECTOR3(-1, -1, 0));
+	SetShadowMapDrawArea(shadowMap, boxMin, boxMax);
+	SetShadowMapLightDirection(shadowMap, lightDir);
 	ShadowMap_DrawSetup(shadowMap);
 }
 
 void ShadowPostDraw() {  //影の描画が終わった時にやること
 	ShadowMap_DrawEnd();
 	SetUseShadowMap(0, shadowMap);
+
 }
 
 void ShadowEnd() {  //描画が終わった時にやること
@@ -79,13 +84,15 @@ void ObjectManager::Draw()
 		needSortDraw = false;
 	}
 	ShadowPreDraw();
+	shadowDrawing = true;
 	for (GameObject* obj : *objects)
 	{
 		if (obj == nullptr || obj->DestroyRequested())
 			continue;
-		obj->Draw();
+		obj->ShadowDraw();
 	}
 	ShadowPostDraw();
+	shadowDrawing = false;
 	for (GameObject* obj : *objects)
 	{
 		if (obj == nullptr || obj->DestroyRequested())
@@ -109,6 +116,22 @@ void ObjectManager::Release()
 	objects->clear();
 	delete objects;
 	objects = nullptr;
+}
+
+bool ObjectManager::ShadowDrawing()
+{
+	return shadowDrawing;
+}
+
+void ObjectManager::SetShadowLight(VECTOR dir)
+{
+	lightDir = dir;
+}
+
+void ObjectManager::SetShadowBox(VECTOR min, VECTOR max)
+{
+	boxMin = min;
+	boxMax = max;
 }
 
 void ObjectManager::Push(GameObject* obj)

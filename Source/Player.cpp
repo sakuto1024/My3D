@@ -70,13 +70,16 @@ void Player::Draw()
 	MV1SetMatrix(hWeapon, m);
 	MV1DrawModel(hWeapon);
 
-	VECTOR3 p = VECTOR3(0, 0, 0) * m;
-	VECTOR3 p2 = VECTOR3(0, -100, 0) * m;
-	DrawLine3D(p2, p, GetColor(255, 0, 0));
+	if (not ObjectManager::ShadowDrawing()) {
 
-	DrawSphere3D(position + VECTOR3(0, 60, 0), 50, 20, GetColor(255, 0, 0), GetColor(255, 0, 0), 0);
+		VECTOR3 p = VECTOR3(0, 0, 0) * m;
+		VECTOR3 p2 = VECTOR3(0, -100, 0) * m;
+		DrawLine3D(p2, p, GetColor(255, 0, 0));
 
-	DrawFormatString(400, 100, GetColor(255, 255, 255), "Player %f, %f, %f", position.x, position.y, position.z);
+		DrawSphere3D(position + VECTOR3(0, 60, 0), 50, 20, GetColor(255, 0, 0), GetColor(255, 0, 0), 0);
+
+		DrawFormatString(400, 100, GetColor(255, 255, 255), "Player %f, %f, %f", position.x, position.y, position.z);
+	}
 }
 
 void Player::ChangeState(State st)

@@ -7,8 +7,6 @@ Camera::Camera()
 	fov = 60.0f * DegToRad;
 	delayTime = 1.0f;
 	delayElapseTime = delayTime;
-
-	
 }
 
 Camera::~Camera()
@@ -44,8 +42,6 @@ void Camera::Update()
 
 void Camera::Draw()
 {
-	
-
 	VECTOR3 target = VECTOR3(0, 0, -600) * MGetRotX(rotation.x) * MGetRotY(rotation.y) + lookPos + VECTOR3(0, 150, 0);
 	if (delayElapseTime < delayTime) {
 		//遅れる処理
@@ -58,6 +54,11 @@ void Camera::Draw()
 
 		position = target;
 	}
+
+	VECTOR3 camShadowBoxMin = VECTOR3(position.x - 3000.0f, -1.0f, position.z - 3000.0f);
+	VECTOR3 camShadowBoxMax = VECTOR3(position.x + 3000.0f, position.y + 3000.0f, position.z + 3000.0f);
+
+	ObjectManager::SetShadowBox(camShadowBoxMin, camShadowBoxMax);
 	
 	SetCameraPositionAndTarget_UpVecY(position, lookPos + VECTOR3(0, 250, 0));
 }

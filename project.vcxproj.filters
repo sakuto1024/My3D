@@ -83,6 +83,9 @@
     <ClCompile Include="Source\Light.cpp">
       <Filter>PlayScene</Filter>
     </ClCompile>
+    <ClCompile Include="Source\ModelViewer.cpp">
+      <Filter>ModelViewer</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Screen.h" />
@@ -180,6 +183,9 @@
     <ClInclude Include="Source\Light.h">
       <Filter>PlayScene</Filter>
     </ClInclude>
+    <ClInclude Include="Source\ModelViewer.h">
+      <Filter>ModelViewer</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Library">
@@ -196,6 +202,9 @@
     </Filter>
     <Filter Include="ImGui">
       <UniqueIdentifier>{a717257b-67b3-4bfa-834c-1e34032b33b0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ModelViewer">
+      <UniqueIdentifier>{692a9fb7-076b-4c0b-b49d-6a422b9d7395}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

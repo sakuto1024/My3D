@@ -24,14 +24,15 @@ void Light::Update()
 	//ChangeLightTypeDir(VECTOR3(0.0f, 0.0f, 0.0f));
 	SetLightDirection(VECTOR3(1.0f, -1.0f, 0.0f));
 
-	SetLightDifColor(GetColorF(0.5f, 0.3f, 0.1f, 1.0f));
-	SetLightSpcColor(GetColorF(0.5f, 0.3f, 0.1f, 1.0f));
+	SetLightDifColor(GetColorF(1.0f, 0.5f, 0.3f, 0.0f));
+	SetLightSpcColor(GetColorF(1.0f, 0.5f, 0.3f, 0.0f));
 
 	//ChangeLightTypePoint(VECTOR3(-316.0f, 820.0f, 473.0f), 2000.0f, 0.0f, 0.0006f, 0.0f);
 	//handle2 = ChangeLightTypePoint(VECTOR3(-316.0f, 820.0f, 473.0f), 2000.0f, 0.0f, 0.0006f, 0.0f);
 
 	SetFogEnable(TRUE);
 	SetFogColor(0, 0, 0);
-	SetFogStartEnd(2.0f, 1000.0f);
+	SetFogStartEnd(2.0f, 3000.0f);
+	ObjectManager::SetShadowLight(VECTOR3(1, -1, 0));
 	
 }
