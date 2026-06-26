@@ -114,7 +114,7 @@ bool Player::Attack()
 		if (g->PlayerAttack(p, p2)) {
 			Camera* cam = FindGameObject<Camera>();
 
-			cam->Shake();
+		
 		}
 	}
 	return false;

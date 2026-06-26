@@ -4,6 +4,7 @@
 #include "Golem.h"
 #include "Goblin.h"
 #include "Camera.h"
+#include "Light.h"
 
 PlayScene::PlayScene()
 {
@@ -14,6 +15,7 @@ PlayScene::PlayScene()
 
 	new Stage();
 	new Camera();
+	new Light();
 }
 
 

@@ -8,7 +8,27 @@ namespace
 	std::list<GameObject*>* objects;
 	bool needSortDraw;
 	GameObject* running;
+	int shadowMap;
 };
+
+void ShadowInit(){  //影表示のための設定
+	shadowMap = MakeShadowMap(1024, 1024);
+}
+
+void ShadowPreDraw() {  //影を描画 (シャドウマップへ描画) する前にやること
+	SetShadowMapDrawArea(shadowMap, VECTOR3(-1000, -1, -1000), VECTOR3(1000, 1000, 1000));
+	SetShadowMapLightDirection(shadowMap, VECTOR3(-1, -1, 0));
+	ShadowMap_DrawSetup(shadowMap);
+}
+
+void ShadowPostDraw() {  //影の描画が終わった時にやること
+	ShadowMap_DrawEnd();
+	SetUseShadowMap(0, shadowMap);
+}
+
+void ShadowEnd() {  //描画が終わった時にやること
+	SetUseShadowMap(0, -1);
+}
 
 void ObjectManager::Init()
 {
@@ -16,6 +36,7 @@ void ObjectManager::Init()
 	objects->clear();
 	needSortDraw = false;
 	running = nullptr;
+	ShadowInit();
 }
 
 void ObjectManager::Update()
@@ -57,12 +78,21 @@ void ObjectManager::Draw()
 		objects->sort([](GameObject* a, GameObject* b) {return a->GetDrawOrder() > b->GetDrawOrder(); });
 		needSortDraw = false;
 	}
+	ShadowPreDraw();
 	for (GameObject* obj : *objects)
 	{
 		if (obj == nullptr || obj->DestroyRequested())
 			continue;
 		obj->Draw();
 	}
+	ShadowPostDraw();
+	for (GameObject* obj : *objects)
+	{
+		if (obj == nullptr || obj->DestroyRequested())
+			continue;
+		obj->Draw();
+	}
+	ShadowEnd();
 }
 
 void ObjectManager::Release()

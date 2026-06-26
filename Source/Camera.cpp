@@ -8,7 +8,7 @@ Camera::Camera()
 	delayTime = 1.0f;
 	delayElapseTime = delayTime;
 
-	shakeTime = 0.0f;
+	
 }
 
 Camera::~Camera()
@@ -18,7 +18,6 @@ Camera::~Camera()
 void Camera::Update()
 {
 	delayElapseTime += Time::DeltaTime();
-	shakeTime += Time::DeltaTime();
 
 	if (CheckHitKey(KEY_INPUT_P)) {
 		fov = 45.0f * DegToRad;
@@ -45,11 +44,9 @@ void Camera::Update()
 
 void Camera::Draw()
 {
-	if (shakeTime <= 1.0f) {
-		float s = shake;
-	}
+	
 
-	VECTOR3 target = VECTOR3(0, 0, -600 + shake) * MGetRotX(rotation.x) * MGetRotY(rotation.y) + lookPos + VECTOR3(0, 150, 0);
+	VECTOR3 target = VECTOR3(0, 0, -600) * MGetRotX(rotation.x) * MGetRotY(rotation.y) + lookPos + VECTOR3(0, 150, 0);
 	if (delayElapseTime < delayTime) {
 		//遅れる処理
 		float rate = delayElapseTime / delayTime;
@@ -76,8 +73,3 @@ void Camera::Delay(float time)
 	delayElapseTime = 0.0f;
 }
 
-void Camera::Shake(float rat, float time)
-{
-	shake = rat;
-	shakeTime = time;
-}

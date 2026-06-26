@@ -8,7 +8,7 @@
 #include "StageObject.h"
 #include "../ImGui/imgui.h"
 
-#define DEBUG_MODE true
+#define DEBUG_MODE false
 
 Stage::Stage()
 {
