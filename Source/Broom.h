@@ -12,8 +12,10 @@ public:
 	void Draw() override;
 
 private:
+	//速度ベクトル
 	VECTOR3 velocity;
-	VECTOR3 acceleration;
+	//加速度
+	float acceleration;
 
 protected:
 	Broom* broom;

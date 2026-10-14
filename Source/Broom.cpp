@@ -2,6 +2,7 @@
 #include "Camera.h"
 #include "Pad.h"
 #include <assert.h>
+#include "../ImGui/imgui.h"
 
 Broom::Broom(VECTOR3 pos)
 {
@@ -12,6 +13,9 @@ Broom::Broom(VECTOR3 pos)
 	MV1SetFrameUserLocalMatrix(hModel, root, MGetRotY(DX_PI_F));
 	position = pos;
 	rotation = VECTOR3(0, 0, 0);
+
+	velocity = VECTOR3(0, 0, 0);
+	acceleration = 10.0f;
 }
 
 Broom::~Broom()
@@ -23,20 +27,21 @@ void Broom::Update()
 	Pad* pad = FindGameObject<Pad>();
 	float lx = pad->LStickX();
 	float ly = pad->LStickY();
-
-
+	
+	float deltaTime = Time::DeltaTime();
 
 	if (lx != 0.0f || ly != 0.0f) //スティックを入れた
 	{
 		float angle = atan2f(lx, ly);
 		Camera* cam = FindGameObject<Camera>();
-		VECTOR3 vel = cam->Forward() * MGetRotY(angle) * 5.0f; //進むベクトル
+		VECTOR3 vel = cam->Forward() * MGetRotY(angle) * acceleration * deltaTime; //進むベクトル
+		velocity += vel;
 		VECTOR3 forward = VECTOR3(0, 0, 1) * MGetRotY(this->rotation.y); //今の、前ベクトル
 		VECTOR3 velNorm = vel.Normalize();
 		float c = velNorm.Dot(forward);
 		if (c >= cos(30.0f * DegToRad))
 		{
-			this->position += vel;
+			//this->position += vel;
 			this->rotation.y = atan2f(vel.x, vel.z);
 		}
 		else
@@ -49,9 +54,15 @@ void Broom::Update()
 			}
 			else
 			{
-				this->rotation.y -= 30.0f + DegToRad;
+				this->rotation.y -= 30.0f * DegToRad;
 			}
 		}
+
+		/*ImGui::
+		ImGui::InputInt("Y", &y);
+		ImGui::End();*/
+
+		position = velocity * deltaTime;
 	}
 	else { //スティックを倒してない
 		
