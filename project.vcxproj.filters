@@ -86,6 +86,7 @@
     <ClCompile Include="Source\ModelViewer.cpp">
       <Filter>ModelViewer</Filter>
     </ClCompile>
+    <ClCompile Include="Source\Broom.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Screen.h" />
@@ -186,6 +187,7 @@
     <ClInclude Include="Source\ModelViewer.h">
       <Filter>ModelViewer</Filter>
     </ClInclude>
+    <ClInclude Include="Source\Broom.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Library">

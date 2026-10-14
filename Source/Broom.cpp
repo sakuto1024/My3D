@@ -1,0 +1,68 @@
+#include "Broom.h"
+#include "Camera.h"
+#include "Pad.h"
+#include <assert.h>
+
+Broom::Broom(VECTOR3 pos)
+{
+	SetCameraPositionAndTarget_UpVecY(VECTOR3(0, 350, -500), VECTOR3(0, 250, 0));
+	hModel = MV1LoadModel("data/models/Character/Bee/Bee.mv1");
+	assert(hModel > 0);
+	int root = MV1SearchFrame(hModel, "root");
+	MV1SetFrameUserLocalMatrix(hModel, root, MGetRotY(DX_PI_F));
+	position = pos;
+	rotation = VECTOR3(0, 0, 0);
+}
+
+Broom::~Broom()
+{
+}
+
+void Broom::Update()
+{
+	Pad* pad = FindGameObject<Pad>();
+	float lx = pad->LStickX();
+	float ly = pad->LStickY();
+
+
+
+	if (lx != 0.0f || ly != 0.0f) //スティックを入れた
+	{
+		float angle = atan2f(lx, ly);
+		Camera* cam = FindGameObject<Camera>();
+		VECTOR3 vel = cam->Forward() * MGetRotY(angle) * 5.0f; //進むベクトル
+		VECTOR3 forward = VECTOR3(0, 0, 1) * MGetRotY(this->rotation.y); //今の、前ベクトル
+		VECTOR3 velNorm = vel.Normalize();
+		float c = velNorm.Dot(forward);
+		if (c >= cos(30.0f * DegToRad))
+		{
+			this->position += vel;
+			this->rotation.y = atan2f(vel.x, vel.z);
+		}
+		else
+		{
+			VECTOR3 right = VECTOR3(1, 0, 0) * MGetRotY(this->rotation.y);
+			float c = velNorm.Dot(right);
+			if (c > 0)
+			{
+				this->rotation.y += 30.0f * DegToRad;
+			}
+			else
+			{
+				this->rotation.y -= 30.0f + DegToRad;
+			}
+		}
+	}
+	else { //スティックを倒してない
+		
+	}
+
+
+	Camera* cam = FindGameObject<Camera>();
+	cam->SetPlayerPosition(position);
+}
+
+void Broom::Draw()
+{
+	Object3D::Draw();
+}

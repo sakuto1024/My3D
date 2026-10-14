@@ -7,6 +7,7 @@
 #include "Golem.h"
 #include "StageObject.h"
 #include "../ImGui/imgui.h"
+#include "Broom.h"
 
 #define DEBUG_MODE false
 
@@ -137,7 +138,9 @@ void Stage::ReadMappingData(int stageNo)
 
 	Header h;
 	ifs.read((char*)&h, sizeof(h));
-	new Player(h.PlayerPosition, h.PlayerAngle);
+	//new Player(h.PlayerPosition, h.PlayerAngle);
+	new Broom(h.PlayerPosition);
+
 	for (int c = 0; c < h.CharaInfoNum; c++)
 	{
 		CharaInfo chr;
@@ -145,16 +148,16 @@ void Stage::ReadMappingData(int stageNo)
 		switch (chr.id)
 		{
 		case 1:
-			new Goblin(chr.position, chr.angle);
+			//new Goblin(chr.position, chr.angle);
 			break;
 		case 2:
-			new Goblin(chr.position, chr.angle);
+			//new Goblin(chr.position, chr.angle);
 			break;
 		case 3:
-			new Golem(chr.position, chr.angle);
+			//new Golem(chr.position, chr.angle);
 			break;
 		case 4:
-			new Golem(chr.position, chr.angle);
+			//new Golem(chr.position, chr.angle);
 			break;
 		}
 
