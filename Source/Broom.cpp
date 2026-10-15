@@ -15,7 +15,7 @@ Broom::Broom(VECTOR3 pos)
 	rotation = VECTOR3(0, 0, 0);
 
 	velocity = VECTOR3(0, 0, 0);
-	acceleration = 10.0f;
+	acceleration = 500.0f;
 	deceleration = 0.97f;
 }
 
@@ -36,7 +36,7 @@ void Broom::Update()
 		float angle = atan2f(lx, ly);
 		Camera* cam = FindGameObject<Camera>();
 		VECTOR3 vel = cam->Forward() * acceleration * MGetRotY(angle); //進むベクトル
-		velocity += vel;
+		velocity += vel * deltaTime;
 		VECTOR3 forward = VECTOR3(0, 0, 1) * MGetRotY(this->rotation.y); //今の、前ベクトル
 		VECTOR3 velNorm = vel.Normalize();
 		float c = velNorm.Dot(forward);
@@ -68,11 +68,11 @@ void Broom::Update()
 	if (pad->Pushed(Pad::UP))
 	{
 		//velocity.y *= acceleration;
-		velocity += VECTOR3(0, 1, 0) * acceleration;
+		velocity += VECTOR3(0, 1, 0) * acceleration * deltaTime;
 	}
 	else if (pad->Pushed(Pad::DOWN))
 	{
-		velocity += VECTOR3(0, -1, 0) * acceleration;
+		velocity += VECTOR3(0, -1, 0) * acceleration * deltaTime;
 	}
 	else
 	{
