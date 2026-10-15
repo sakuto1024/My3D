@@ -13,6 +13,8 @@ public:
 	bool Pushed(int id); //idのボタンを押しているか
 	bool PushTrigger(int id);  //idのボタンを押した瞬間か
 	static const int ATTACK = XINPUT_BUTTON_RIGHT_SHOULDER;
+	static const int UP = XINPUT_BUTTON_RIGHT_THUMB;
+	static const int DOWN = XINPUT_BUTTON_LEFT_THUMB;
 private:
 	XINPUT_STATE inputState;
 	XINPUT_STATE prevState;

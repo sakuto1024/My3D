@@ -30,7 +30,7 @@ void Light::Update()
 	//ChangeLightTypePoint(VECTOR3(-316.0f, 820.0f, 473.0f), 2000.0f, 0.0f, 0.0006f, 0.0f);
 	//handle2 = ChangeLightTypePoint(VECTOR3(-316.0f, 820.0f, 473.0f), 2000.0f, 0.0f, 0.0006f, 0.0f);
 
-	SetFogEnable(TRUE);
+	SetFogEnable(FALSE);
 	SetFogColor(0, 0, 0);
 	SetFogStartEnd(2.0f, 3000.0f);
 	ObjectManager::SetShadowLight(VECTOR3(1, -1, 0));

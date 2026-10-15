@@ -139,7 +139,7 @@ void Stage::ReadMappingData(int stageNo)
 	Header h;
 	ifs.read((char*)&h, sizeof(h));
 	//new Player(h.PlayerPosition, h.PlayerAngle);
-	new Broom(h.PlayerPosition);
+	new Broom(VECTOR3(0, 300, 0));
 
 	for (int c = 0; c < h.CharaInfoNum; c++)
 	{

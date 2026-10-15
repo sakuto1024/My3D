@@ -16,6 +16,8 @@ private:
 	VECTOR3 velocity;
 	//加速度
 	float acceleration;
+	//減速度
+	float deceleration;
 
 protected:
 	Broom* broom;

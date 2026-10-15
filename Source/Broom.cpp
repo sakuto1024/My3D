@@ -16,6 +16,7 @@ Broom::Broom(VECTOR3 pos)
 
 	velocity = VECTOR3(0, 0, 0);
 	acceleration = 10.0f;
+	deceleration = 0.97f;
 }
 
 Broom::~Broom()
@@ -34,7 +35,7 @@ void Broom::Update()
 	{
 		float angle = atan2f(lx, ly);
 		Camera* cam = FindGameObject<Camera>();
-		VECTOR3 vel = cam->Forward() * MGetRotY(angle) * acceleration * deltaTime; //進むベクトル
+		VECTOR3 vel = cam->Forward() * acceleration * MGetRotY(angle); //進むベクトル
 		velocity += vel;
 		VECTOR3 forward = VECTOR3(0, 0, 1) * MGetRotY(this->rotation.y); //今の、前ベクトル
 		VECTOR3 velNorm = vel.Normalize();
@@ -57,17 +58,34 @@ void Broom::Update()
 				this->rotation.y -= 30.0f * DegToRad;
 			}
 		}
-
-		/*ImGui::
-		ImGui::InputInt("Y", &y);
-		ImGui::End();*/
-
-		position = velocity * deltaTime;
 	}
-	else { //スティックを倒してない
-		
+	else 
+	{ //スティックを倒してない
+		velocity.x = velocity.x * deceleration;
+		velocity.z = velocity.z * deceleration;
 	}
 
+	if (pad->Pushed(Pad::UP))
+	{
+		//velocity.y *= acceleration;
+		velocity += VECTOR3(0, 1, 0) * acceleration;
+	}
+	else if (pad->Pushed(Pad::DOWN))
+	{
+		velocity += VECTOR3(0, -1, 0) * acceleration;
+	}
+	else
+	{
+		velocity.y = velocity.y * deceleration;
+	}
+
+
+	position += velocity * deltaTime;
+
+	ImGui::Begin("velocity");
+	ImGui::Text("Current Position: X: %.2f, Y: %.2f, Z: %.2f", position.x, position.y, position.z);
+	ImGui::Text("Current Velocity: X: %.2f, Y: %.2f, Z: %.2f", velocity.x, velocity.y, velocity.z);
+	ImGui::End();
 
 	Camera* cam = FindGameObject<Camera>();
 	cam->SetPlayerPosition(position);

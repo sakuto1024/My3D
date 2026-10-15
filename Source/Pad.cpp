@@ -50,17 +50,27 @@ void Pad::Update()
 		inputState.ThumbRY = -32767;
 	}
 
-	if (CheckHitKey(KEY_INPUT_SPACE))
+	if (CheckHitKey(KEY_INPUT_E))
 	{
 		inputState.Buttons[ATTACK] = 1;
 	}
 
-	ImGui::Begin("PAD");
+	if (CheckHitKey(KEY_INPUT_SPACE))
+	{
+		inputState.Buttons[UP] = 1;
+	}
+
+	if (CheckHitKey(KEY_INPUT_LSHIFT))
+	{
+		inputState.Buttons[DOWN] = 1;
+	}
+
+	/*ImGui::Begin("PAD");
 	int x = inputState.ThumbLX;
 	int y = inputState.ThumbLY;
 	ImGui::InputInt("X", &x);
 	ImGui::InputInt("Y", &y);
-	ImGui::End();
+	ImGui::End();*/
 }
 
 float IntToRange(int n)
