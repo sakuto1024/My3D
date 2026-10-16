@@ -4,6 +4,11 @@
 #include <assert.h>
 #include "../ImGui/imgui.h"
 
+namespace
+{
+	const float MAX_SPEED = 1500.0f;
+}
+
 Broom::Broom(VECTOR3 pos)
 {
 	SetCameraPositionAndTarget_UpVecY(VECTOR3(0, 350, -500), VECTOR3(0, 250, 0));
@@ -36,7 +41,11 @@ void Broom::Update()
 		float angle = atan2f(lx, ly);
 		Camera* cam = FindGameObject<Camera>();
 		VECTOR3 vel = cam->Forward() * acceleration * MGetRotY(angle); //進むベクトル
+
 		velocity += vel * deltaTime;
+	
+
+
 		VECTOR3 forward = VECTOR3(0, 0, 1) * MGetRotY(this->rotation.y); //今の、前ベクトル
 		VECTOR3 velNorm = vel.Normalize();
 		float c = velNorm.Dot(forward);
@@ -79,12 +88,18 @@ void Broom::Update()
 		velocity.y = velocity.y * deceleration;
 	}
 
+	VECTOR3 velocityNorm = velocity.Normalize();
+	if (velocity.Size() > MAX_SPEED)
+	{
+		velocity = velocityNorm * MAX_SPEED;
+	}
 
 	position += velocity * deltaTime;
 
 	ImGui::Begin("velocity");
 	ImGui::Text("Current Position: X: %.2f, Y: %.2f, Z: %.2f", position.x, position.y, position.z);
 	ImGui::Text("Current Velocity: X: %.2f, Y: %.2f, Z: %.2f", velocity.x, velocity.y, velocity.z);
+	//InGui::Tesxt("velNorm : %.2f", )
 	ImGui::End();
 
 	Camera* cam = FindGameObject<Camera>();
