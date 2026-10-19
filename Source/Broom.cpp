@@ -7,6 +7,7 @@
 namespace
 {
 	const float MAX_SPEED = 1500.0f;
+	const float MIN_SPEED = 100.0f;
 }
 
 Broom::Broom(VECTOR3 pos)
@@ -20,7 +21,7 @@ Broom::Broom(VECTOR3 pos)
 	rotation = VECTOR3(0, 0, 0);
 
 	velocity = VECTOR3(0, 0, 0);
-	acceleration = 500.0f;
+	acceleration = 1000.0f;
 	deceleration = 0.97f;
 }
 
@@ -35,6 +36,7 @@ void Broom::Update()
 	float ly = pad->LStickY();
 	
 	float deltaTime = Time::DeltaTime();
+	float decay = powf(deceleration, deltaTime * 60.0f);
 
 	if (lx != 0.0f || ly != 0.0f) //スティックを入れた
 	{
@@ -43,8 +45,6 @@ void Broom::Update()
 		VECTOR3 vel = cam->Forward() * acceleration * MGetRotY(angle); //進むベクトル
 
 		velocity += vel * deltaTime;
-	
-
 
 		VECTOR3 forward = VECTOR3(0, 0, 1) * MGetRotY(this->rotation.y); //今の、前ベクトル
 		VECTOR3 velNorm = vel.Normalize();
@@ -70,8 +70,8 @@ void Broom::Update()
 	}
 	else 
 	{ //スティックを倒してない
-		velocity.x = velocity.x * deceleration;
-		velocity.z = velocity.z * deceleration;
+		velocity.x = velocity.x * decay;
+		velocity.z = velocity.z * decay;
 	}
 
 	if (pad->Pushed(Pad::UP))
@@ -85,13 +85,18 @@ void Broom::Update()
 	}
 	else
 	{
-		velocity.y = velocity.y * deceleration;
+		velocity.y = velocity.y * decay;
 	}
 
 	VECTOR3 velocityNorm = velocity.Normalize();
 	if (velocity.Size() > MAX_SPEED)
 	{
 		velocity = velocityNorm * MAX_SPEED;
+	}
+
+	if (velocity.Size() < MIN_SPEED && lx == 0.0f && ly == 0.0f && !pad->Pushed(Pad::UP) && !pad->Pushed(Pad::DOWN))
+	{
+		velocity = velocityNorm * 0.0f;
 	}
 
 	position += velocity * deltaTime;
