@@ -38,6 +38,20 @@ void Camera::Update()
 
 	if (rotation.x < -45.0f * DegToRad)
 		rotation.x = -45.0f * DegToRad;
+
+	float lx = pad->LStickX();
+	float ly = pad->LStickY();
+	float rx = pad->RStickX();
+	float ry = pad->RStickY();
+	if (lx != 0.0f || ly != 0.0f) //スティックを入れた
+	{
+		float playerAngle = atan2f(lx, ly);
+		float camAngle = atan2f(rx, ry);
+		VECTOR3 forward = Forward() * MGetRotY(playerAngle);  //プレイヤーの今の前方向ベクトル
+
+		
+	}
+	
 }
 
 void Camera::Draw()

@@ -43,6 +43,7 @@ void Broom::Update()
 		float angle = atan2f(lx, ly);
 		Camera* cam = FindGameObject<Camera>();
 		VECTOR3 vel = cam->Forward() * acceleration * MGetRotY(angle); //進むベクトル
+		//VECTOR3 vel = VECTOR3(0, 0, 1) * acceleration * MGetRotY(angle); //進むベクトル
 
 		velocity += vel * deltaTime;
 
