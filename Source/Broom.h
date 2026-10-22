@@ -11,6 +11,11 @@ public:
 	void Update() override;
 	void Draw() override;
 
+	void UpdateNormalFlight(float deltaTime);
+	void UpdateBoostFlight(float deltaTime);
+
+	VECTOR3 Forward();
+
 private:
 	//速度ベクトル
 	VECTOR3 velocity;
@@ -18,6 +23,14 @@ private:
 	float acceleration;
 	//減速度
 	float deceleration;
+
+	enum FlightState
+	{
+		NORMAL,
+		BOOST
+	};
+
+	FlightState flightState;
 
 protected:
 	Broom* broom;

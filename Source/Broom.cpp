@@ -23,6 +23,8 @@ Broom::Broom(VECTOR3 pos)
 	velocity = VECTOR3(0, 0, 0);
 	acceleration = 1000.0f;
 	deceleration = 0.97f;
+
+	flightState = FlightState::NORMAL;
 }
 
 Broom::~Broom()
@@ -31,11 +33,44 @@ Broom::~Broom()
 
 void Broom::Update()
 {
+	float deltaTime = Time::DeltaTime();
+
+	switch (flightState)
+	{
+	case FlightState::NORMAL:
+		UpdateNormalFlight(deltaTime);
+		break;
+
+	case FlightState::BOOST:
+		UpdateBoostFlight(deltaTime);
+		break;
+	}
+	
+
+
+	
+
+	//ImGui::Begin("velocity");
+	//ImGui::Text("Current Position: X: %.2f, Y: %.2f, Z: %.2f", position.x, position.y, position.z);
+	//ImGui::Text("Current Velocity: X: %.2f, Y: %.2f, Z: %.2f", velocity.x, velocity.y, velocity.z);
+	////InGui::Tesxt("velNorm : %.2f", )
+	//ImGui::End();
+
+	Camera* cam = FindGameObject<Camera>();
+	cam->SetPlayerPosition(position);
+}
+
+void Broom::Draw()
+{
+	Object3D::Draw();
+}
+
+void Broom::UpdateNormalFlight(float deltaTime)
+{
 	Pad* pad = FindGameObject<Pad>();
 	float lx = pad->LStickX();
 	float ly = pad->LStickY();
-	
-	float deltaTime = Time::DeltaTime();
+
 	float decay = powf(deceleration, deltaTime * 60.0f);
 
 	if (lx != 0.0f || ly != 0.0f) //スティックを入れた
@@ -69,7 +104,7 @@ void Broom::Update()
 			}
 		}
 	}
-	else 
+	else
 	{ //スティックを倒してない
 		velocity.x = velocity.x * decay;
 		velocity.z = velocity.z * decay;
@@ -102,17 +137,42 @@ void Broom::Update()
 
 	position += velocity * deltaTime;
 
-	ImGui::Begin("velocity");
-	ImGui::Text("Current Position: X: %.2f, Y: %.2f, Z: %.2f", position.x, position.y, position.z);
-	ImGui::Text("Current Velocity: X: %.2f, Y: %.2f, Z: %.2f", velocity.x, velocity.y, velocity.z);
-	//InGui::Tesxt("velNorm : %.2f", )
-	ImGui::End();
-
-	Camera* cam = FindGameObject<Camera>();
-	cam->SetPlayerPosition(position);
+	if (pad->Pushed(Pad::BOOST))
+	{
+		flightState = FlightState::BOOST;
+	}
 }
 
-void Broom::Draw()
+void Broom::UpdateBoostFlight(float deltaTime)
 {
-	Object3D::Draw();
+	Pad* pad = FindGameObject<Pad>();
+	float lx = pad->LStickX();
+	float ly = pad->LStickY();
+	float rx = pad->RStickX();
+	float ry = pad->RStickY();
+
+	float turnSpeed = 50.0f;
+
+	if (pad->Pushed(Pad::BOOST))
+	{
+		if (lx != 0)
+		{
+			rotation.y += lx * (turnSpeed * DegToRad) * deltaTime;
+		}
+	}
+	else
+	{
+		flightState = FlightState::NORMAL;
+	}
+
+	ImGui::Begin("rotation");
+	ImGui::Text("rotation: X: %.2f, Y: %.2f, Z: %.2f", rotation.x, rotation.y, rotation.z);
+	//ImGui::Text("Current Velocity: X: %.2f, Y: %.2f, Z: %.2f", velocity.x, velocity.y, velocity.z);
+	//InGui::Tesxt("velNorm : %.2f", )
+	ImGui::End();
+}
+
+VECTOR3 Broom::Forward()
+{
+	return VECTOR3(0, 0, 1) * MGetRotY(rotation.y);
 }

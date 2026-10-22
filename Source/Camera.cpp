@@ -1,5 +1,7 @@
 #include "Camera.h"
 #include "Pad.h"
+#include "Broom.h"
+#include "../ImGui/imgui.h"
 
 Camera::Camera()
 {
@@ -30,6 +32,7 @@ void Camera::Update()
 
 	Pad* pad = FindGameObject<Pad>();
 
+
 	rotation.y += 3.0f * DegToRad * pad->RStickX();
 	rotation.x += 3.0f * DegToRad * pad->RStickY();
 
@@ -43,15 +46,36 @@ void Camera::Update()
 	float ly = pad->LStickY();
 	float rx = pad->RStickX();
 	float ry = pad->RStickY();
-	if (lx != 0.0f || ly != 0.0f) //スティックを入れた
-	{
-		float playerAngle = atan2f(lx, ly);
-		float camAngle = atan2f(rx, ry);
-		VECTOR3 forward = Forward() * MGetRotY(playerAngle);  //プレイヤーの今の前方向ベクトル
 
-		
-	}
+	VECTOR3 playerForward;
+	VECTOR3 camForward;
+
+	//if (rx != 0.0f || ry != 0.0f) //スティックを入れた
+	//{
+	//	
+
+	//	
+	//}
+	//else
+	//{
+	//	Broom* broom = FindGameObject<Broom>();
+
+	//	float playerAngle = atan2f(lx, ly);
+	//	float camAngle = atan2f(rx, ry);
+	//	playerForward = broom->Forward();  //プレイヤーの今の前方向ベクトル
+	//	camForward = VECTOR3(0, 0, 1) * MGetRotY(camAngle);
+
+	//	VECTOR3 diff = camForward - playerForward;
+	//	rotation += diff * 0.2f;
+
+	//}
 	
+
+	ImGui::Begin("velocity");
+	ImGui::Text("pForward: X: %.2f, Y: %.2f, Z: %.2f", playerForward.x, playerForward.y, playerForward.z);
+	ImGui::Text("cForward: X: %.2f, Y: %.2f, Z: %.2f", camForward.x, camForward.y, camForward.z);
+	//InGui::Tesxt("velNorm : %.2f", )
+	ImGui::End();
 }
 
 void Camera::Draw()
