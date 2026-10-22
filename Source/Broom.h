@@ -14,6 +14,8 @@ public:
 	void UpdateNormalFlight(float deltaTime);
 	void UpdateBoostFlight(float deltaTime);
 
+	float GetCurrentMaxSpeed();
+
 	VECTOR3 Forward();
 
 private:
@@ -23,6 +25,8 @@ private:
 	float acceleration;
 	//減速度
 	float deceleration;
+
+	float currentMaxSpeed;
 
 	enum FlightState
 	{

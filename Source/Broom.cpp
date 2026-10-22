@@ -6,7 +6,8 @@
 
 namespace
 {
-	const float MAX_SPEED = 1500.0f;
+	const float NORMALFLIGHT_MAX_SPEED = 1500.0f;
+	const float BOOSTFLIGHT_MAX_SPEED = 2300.0f;
 	const float MIN_SPEED = 100.0f;
 }
 
@@ -25,6 +26,7 @@ Broom::Broom(VECTOR3 pos)
 	deceleration = 0.97f;
 
 	flightState = FlightState::NORMAL;
+	currentMaxSpeed = NORMALFLIGHT_MAX_SPEED;
 }
 
 Broom::~Broom()
@@ -45,16 +47,22 @@ void Broom::Update()
 		UpdateBoostFlight(deltaTime);
 		break;
 	}
+
+	VECTOR3 velocityNorm = velocity.Normalize();
+	if (velocity.Size() > currentMaxSpeed)
+	{
+		velocity = velocityNorm * currentMaxSpeed;
+	}
+	
+	position += velocity * deltaTime;
+
 	
 
-
-	
-
-	//ImGui::Begin("velocity");
-	//ImGui::Text("Current Position: X: %.2f, Y: %.2f, Z: %.2f", position.x, position.y, position.z);
+	ImGui::Begin("maxSpeed");
+	ImGui::Text("CurrentMaxSpeed: X: %.2f, Y: %.2f, Z: %.2f", currentMaxSpeed, currentMaxSpeed, currentMaxSpeed);
 	//ImGui::Text("Current Velocity: X: %.2f, Y: %.2f, Z: %.2f", velocity.x, velocity.y, velocity.z);
-	////InGui::Tesxt("velNorm : %.2f", )
-	//ImGui::End();
+	//InGui::Text("velNorm : %.2f", )
+	ImGui::End();
 
 	Camera* cam = FindGameObject<Camera>();
 	cam->SetPlayerPosition(position);
@@ -125,21 +133,20 @@ void Broom::UpdateNormalFlight(float deltaTime)
 	}
 
 	VECTOR3 velocityNorm = velocity.Normalize();
-	if (velocity.Size() > MAX_SPEED)
+	/*if (velocity.Size() > MAX_SPEED)
 	{
 		velocity = velocityNorm * MAX_SPEED;
-	}
+	}*/
 
 	if (velocity.Size() < MIN_SPEED && lx == 0.0f && ly == 0.0f && !pad->Pushed(Pad::UP) && !pad->Pushed(Pad::DOWN))
 	{
 		velocity = velocityNorm * 0.0f;
 	}
 
-	position += velocity * deltaTime;
-
 	if (pad->Pushed(Pad::BOOST))
 	{
 		flightState = FlightState::BOOST;
+		currentMaxSpeed = GetCurrentMaxSpeed();
 	}
 }
 
@@ -163,6 +170,7 @@ void Broom::UpdateBoostFlight(float deltaTime)
 	else
 	{
 		flightState = FlightState::NORMAL;
+		currentMaxSpeed = GetCurrentMaxSpeed();
 	}
 
 	ImGui::Begin("rotation");
@@ -170,6 +178,18 @@ void Broom::UpdateBoostFlight(float deltaTime)
 	//ImGui::Text("Current Velocity: X: %.2f, Y: %.2f, Z: %.2f", velocity.x, velocity.y, velocity.z);
 	//InGui::Tesxt("velNorm : %.2f", )
 	ImGui::End();
+}
+
+float Broom::GetCurrentMaxSpeed()
+{
+	if (flightState == FlightState::NORMAL)
+	{
+		return NORMALFLIGHT_MAX_SPEED;
+	}
+	else if (flightState == FlightState::BOOST)
+	{
+		return BOOSTFLIGHT_MAX_SPEED;
+	}
 }
 
 VECTOR3 Broom::Forward()
