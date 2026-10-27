@@ -71,11 +71,11 @@ void Camera::Update()
 	//}
 	
 
-	ImGui::Begin("velocity");
-	ImGui::Text("pForward: X: %.2f, Y: %.2f, Z: %.2f", playerForward.x, playerForward.y, playerForward.z);
-	ImGui::Text("cForward: X: %.2f, Y: %.2f, Z: %.2f", camForward.x, camForward.y, camForward.z);
+	//ImGui::Begin("velocity");
+	//ImGui::Text("pForward: X: %.2f, Y: %.2f, Z: %.2f", playerForward.x, playerForward.y, playerForward.z);
+	//ImGui::Text("cForward: X: %.2f, Y: %.2f, Z: %.2f", camForward.x, camForward.y, camForward.z);
 	//InGui::Tesxt("velNorm : %.2f", )
-	ImGui::End();
+	//ImGui::End();
 }
 
 void Camera::Draw()
