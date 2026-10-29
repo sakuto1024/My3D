@@ -58,7 +58,16 @@ void Camera::Update()
 	//}
 	//else
 	//{
-	//	Broom* broom = FindGameObject<Broom>();
+	Broom* broom = FindGameObject<Broom>();
+
+	if (broom != nullptr)
+	{
+		if (broom->isBoosted())
+		{
+			VECTOR3 bRot = broom->GetRotation();
+			rotation = bRot;
+		}
+	}
 
 	//	float playerAngle = atan2f(lx, ly);
 	//	float camAngle = atan2f(rx, ry);

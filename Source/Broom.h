@@ -16,6 +16,9 @@ public:
 
 	float GetCurrentMaxSpeed();
 
+	bool isBoosted();
+	VECTOR3 GetRotation();
+
 	VECTOR3 Forward();
 
 private:

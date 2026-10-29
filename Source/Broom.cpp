@@ -68,7 +68,7 @@ void Broom::Update()
 	ImGui::End();
 
 	ImGui::Begin("rotation");
-	ImGui::Text("rotation: X: %.2f, Y: %.2f, Z: %.2f", rotation.x * (180 / 3.14f), rotation.y * (180 / 3.14f), rotation.z * (180 / 3.14f));
+	ImGui::Text("rotation: X: %.2f, Y: %.2f, Z: %.2f", rotation.x * (180 / DX_PI_F), rotation.y * (180 / DX_PI_F), rotation.z * (180 / DX_PI_F));
 	ImGui::Text("Current Velocity: X: %.2f, Y: %.2f, Z: %.2f", velocity.x, velocity.y, velocity.z);
 	//InGui::Tesxt("velNorm : %.2f", )
 	ImGui::End();
@@ -176,24 +176,24 @@ void Broom::UpdateBoostFlight(float deltaTime)
 			rotation.y += lx * (turnSpeed * DegToRad) * deltaTime;
 		}
 
-		if (ly != 0 && rotation.x)
+		if (ly != 0)
 		{
 			rotation.x += ly * (turnSpeed * DegToRad) * deltaTime;
-
-			rotation.x = std::clamp(rotation.x, -80.0f * DegToRad, 80.0f * DegToRad);
 		}
+		rotation.x = std::clamp(rotation.x, (-80.0f * DegToRad), (80.0f * DegToRad));
 
 		/*VECTOR3 forward = Forward();*/
-		VECTOR3 vel = Forward() * acceleration;
-		velocity += vel * deltaTime;
+		float speed = velocity.Size();
+		velocity = Forward() * speed;
+
+		/*VECTOR3 vel = Forward() * acceleration;
+		velocity += vel * deltaTime;*/
 	}
 	else
 	{
 		flightState = FlightState::NORMAL;
 		//currentMaxSpeed = GetCurrentMaxSpeed();
 	}
-
-	
 }
 
 float Broom::GetCurrentMaxSpeed()
@@ -215,7 +215,20 @@ float Broom::GetCurrentMaxSpeed()
 	
 }
 
+bool Broom::isBoosted()
+{
+	if (flightState == FlightState::BOOST)
+		return true;
+
+	return false;
+}
+
+VECTOR3 Broom::GetRotation()
+{
+	return rotation;
+}
+
 VECTOR3 Broom::Forward()
 {
-	return VECTOR3(0, 0, 1) * MGetRotY(rotation.y);
+	return VECTOR3(0, 0, 1) * MGetRotX(rotation.x) * MGetRotY(rotation.y);
 }
