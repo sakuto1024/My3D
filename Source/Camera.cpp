@@ -17,6 +17,8 @@ Camera::~Camera()
 
 void Camera::Update()
 {
+	float deltaTime = Time::DeltaTime();
+
 	delayElapseTime += Time::DeltaTime();
 
 	if (CheckHitKey(KEY_INPUT_P)) {
@@ -33,39 +35,44 @@ void Camera::Update()
 	Pad* pad = FindGameObject<Pad>();
 
 
-	rotation.y += 3.0f * DegToRad * pad->RStickX();
-	rotation.x += 3.0f * DegToRad * pad->RStickY();
-
-	if (rotation.x > 89.0f * DegToRad)
-		rotation.x = 89.0f * DegToRad;
-
-	if (rotation.x < -45.0f * DegToRad)
-		rotation.x = -45.0f * DegToRad;
+	
 
 	float lx = pad->LStickX();
 	float ly = pad->LStickY();
 	float rx = pad->RStickX();
 	float ry = pad->RStickY();
 
+	float t = 1.0f - powf(0.9f, deltaTime * 60.0f);
+
 	VECTOR3 playerForward;
 	VECTOR3 camForward;
 
-	//if (rx != 0.0f || ry != 0.0f) //スティックを入れた
-	//{
-	//	
-
-	//	
-	//}
-	//else
-	//{
-	Broom* broom = FindGameObject<Broom>();
-
-	if (broom != nullptr)
+	if (rx != 0.0f || ry != 0.0f) //スティックを入れた
 	{
-		if (broom->isBoosted())
+		rotation.y += 60.0f * DegToRad * rx * deltaTime;
+		rotation.x += 60.0f * DegToRad * ry * deltaTime;
+
+		if (rotation.x > 89.0f * DegToRad)
+			rotation.x = 89.0f * DegToRad;
+
+		if (rotation.x < -45.0f * DegToRad)
+			rotation.x = -45.0f * DegToRad;
+
+		
+	}
+	else
+	{
+		Broom* broom = FindGameObject<Broom>();
+
+		if (broom != nullptr)
 		{
-			VECTOR3 bRot = broom->GetRotation();
-			rotation = bRot;
+			if (broom->isBoosted())
+			{
+				VECTOR3 bRot = broom->GetRotation();
+				rotation.y = rotation.y + (bRot.y - rotation.y) * t;
+				
+				//rotation = bRot;
+			}
 		}
 	}
 
