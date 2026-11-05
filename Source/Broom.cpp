@@ -4,6 +4,7 @@
 #include <assert.h>
 #include <algorithm>
 #include "../ImGui/imgui.h"
+#include <cmath>
 
 namespace
 {
@@ -38,24 +39,44 @@ void Broom::Update()
 {
 	float deltaTime = Time::DeltaTime();
 
+	/*float maxSpeed = GetCurrentMaxSpeed();
+	float speed = velocity.Size();
+	float decelSpeed = 2000.0f;
+
+	speed = max(maxSpeed, speed - decelSpeed * deltaTime);
+
+	VECTOR3 velocityNorm = velocity.Normalize();
+	velocity = velocityNorm * speed;*/
+
 	switch (flightState)
 	{
 	case FlightState::NORMAL:
 		UpdateNormalFlight(deltaTime);
+
+		/*if (speed > maxSpeed)
+		{
+			speed = max(maxSpeed,speed - decelSpeed * deltaTime);
+		}*/
 		break;
 
 	case FlightState::BOOST:
 		UpdateBoostFlight(deltaTime);
+
+		/*if (speed > maxSpeed)
+		{
+			VECTOR3 velocityNorm = velocity.Normalize();
+			velocity = velocityNorm * maxSpeed;
+		}*/
 		break;
 	}
 
-	float maxSpeed = GetCurrentMaxSpeed();
 
-	if (velocity.Size() > maxSpeed)
+
+	/*if (velocity.Size() > maxSpeed)
 	{
 		VECTOR3 velocityNorm = velocity.Normalize();
 		velocity = velocityNorm * maxSpeed;
-	}
+	}*/
 	
 	position += velocity * deltaTime;
 
