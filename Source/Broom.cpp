@@ -180,10 +180,11 @@ void Broom::UpdateBoostFlight(float deltaTime)
 		{
 			rotation.x += ly * (turnSpeed * DegToRad) * deltaTime;
 		}
+		//ピッチ回転の最大角度と最小角度の制限
 		rotation.x = std::clamp(rotation.x, (-80.0f * DegToRad), (80.0f * DegToRad));
 
 		/*VECTOR3 forward = Forward();*/
-		float speed = velocity.Size();
+		float speed = velocity.Size() + (acceleration * deltaTime);
 		velocity = Forward() * speed;
 
 		/*VECTOR3 vel = Forward() * acceleration;

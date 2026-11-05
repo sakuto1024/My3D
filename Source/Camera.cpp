@@ -2,10 +2,13 @@
 #include "Pad.h"
 #include "Broom.h"
 #include "../ImGui/imgui.h"
+#include <cmath>
+#include <algorithm>
 
 Camera::Camera()
 {
 	rotation.y = 0.0f;
+	rotation.x = 0.0f;
 	fov = 60.0f * DegToRad;
 	delayTime = 1.0f;
 	delayElapseTime = delayTime;
@@ -47,10 +50,13 @@ void Camera::Update()
 	VECTOR3 playerForward;
 	VECTOR3 camForward;
 
+	Broom* broom = FindGameObject<Broom>();
+	
+
 	if (rx != 0.0f || ry != 0.0f) //スティックを入れた
 	{
-		rotation.y += 60.0f * DegToRad * rx * deltaTime;
-		rotation.x += 60.0f * DegToRad * ry * deltaTime;
+		rotation.y += 200.0f * DegToRad * rx * deltaTime;
+		rotation.x += 200.0f * DegToRad * ry * deltaTime;
 
 		if (rotation.x > 89.0f * DegToRad)
 			rotation.x = 89.0f * DegToRad;
@@ -62,18 +68,37 @@ void Camera::Update()
 	}
 	else
 	{
-		Broom* broom = FindGameObject<Broom>();
-
 		if (broom != nullptr)
 		{
 			if (broom->isBoosted())
 			{
 				VECTOR3 bRot = broom->GetRotation();
-				rotation.y = rotation.y + (bRot.y - rotation.y) * t;
+
+				//最短角度の計算
+				float diff = std::remainder(bRot.y - rotation.y, 2.0f * DX_PI_F);
+
+				rotation.y = rotation.y + diff * t;
+				rotation.x = rotation.x + (bRot.x - rotation.x) * t;
 				
 				//rotation = bRot;
 			}
 		}
+	}
+
+	if (broom != nullptr)
+	{
+		if (broom->isBoosted())
+		{
+			VECTOR3 bRot = broom->GetRotation();
+
+			float relativeAngle = remainder(rotation.y - bRot.y, 2.0f * DX_PI_F);
+			relativeAngle= std::clamp(relativeAngle, (-120.0f * DegToRad), (120.0f * DegToRad));
+
+			rotation.y = bRot.y + relativeAngle;
+		}
+
+		
+
 	}
 
 	//	float playerAngle = atan2f(lx, ly);
