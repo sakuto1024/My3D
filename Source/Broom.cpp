@@ -70,6 +70,28 @@ void Broom::Update()
 		break;
 	}
 
+	float maxSpeed = GetCurrentMaxSpeed();
+	float speed = velocity.Size();
+	float decelSpeed = 2000.0f;
+
+	if (flightState == FlightState::NORMAL)
+	{
+		if (speed > maxSpeed)
+		{
+			speed = max(maxSpeed, speed - decelSpeed * deltaTime);
+			VECTOR3 velocityNorm = velocity.Normalize();
+			velocity = velocityNorm * speed;
+		}
+	}
+	else if (flightState == FlightState::BOOST)
+	{
+		if (speed > maxSpeed)
+		{
+			VECTOR3 velocityNorm = velocity.Normalize();
+			velocity = velocityNorm * maxSpeed;
+		}
+	}
+
 
 
 	/*if (velocity.Size() > maxSpeed)
@@ -111,6 +133,8 @@ void Broom::UpdateNormalFlight(float deltaTime)
 
 	float decay = powf(deceleration, deltaTime * 60.0f);
 
+	bool isOverSpeed = velocity.Size() > NORMALFLIGHT_MAX_SPEED;
+
 	if (lx != 0.0f || ly != 0.0f) //スティックを入れた
 	{
 		float angle = atan2f(lx, ly);
@@ -144,8 +168,11 @@ void Broom::UpdateNormalFlight(float deltaTime)
 	}
 	else
 	{ //スティックを倒してない
-		velocity.x = velocity.x * decay;
-		velocity.z = velocity.z * decay;
+		if (!isOverSpeed)
+		{
+			velocity.x = velocity.x * decay;
+			velocity.z = velocity.z * decay;
+		}
 	}
 
 	if (pad->Pushed(Pad::UP))
@@ -159,7 +186,10 @@ void Broom::UpdateNormalFlight(float deltaTime)
 	}
 	else
 	{
-		velocity.y = velocity.y * decay;
+		if (!isOverSpeed)
+		{
+			velocity.y = velocity.y * decay;
+		}
 	}
 
 	/*VECTOR3 velocityNorm = velocity.Normalize();
