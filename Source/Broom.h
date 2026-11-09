@@ -11,6 +11,10 @@ public:
 	void Update() override;
 	void Draw() override;
 
+	void UpdateGround(float deltaTime);
+	void UpdateFalling(float deltaTime);
+	void UpdateRiding(float deltaTime);
+
 	void UpdateNormalFlight(float deltaTime);
 	void UpdateBoostFlight(float deltaTime);
 
@@ -31,12 +35,21 @@ private:
 
 	float currentMaxSpeed;
 
-	enum FlightState
+	enum class MoveState
+	{
+		GROUND,
+		FALLING,
+		RIDING,
+		MOVE_STATE_MAX
+	};
+	MoveState moveState;
+
+	enum class FlightState
 	{
 		NORMAL,
-		BOOST
+		BOOST,
+		FLIGHT_STATE_MAX
 	};
-
 	FlightState flightState;
 
 protected:

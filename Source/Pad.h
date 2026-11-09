@@ -16,6 +16,7 @@ public:
 	static const int UP = XINPUT_BUTTON_A;
 	static const int DOWN = XINPUT_BUTTON_B;
 	static const int BOOST = XINPUT_BUTTON_RIGHT_SHOULDER;
+
 private:
 	XINPUT_STATE inputState;
 	XINPUT_STATE prevState;

@@ -27,6 +27,7 @@ Broom::Broom(VECTOR3 pos)
 	acceleration = 1000.0f;
 	deceleration = 0.97f;
 
+	moveState = MoveState::RIDING;
 	flightState = FlightState::NORMAL;
 	//currentMaxSpeed = NORMALFLIGHT_MAX_SPEED;
 }
@@ -39,34 +40,66 @@ void Broom::Update()
 {
 	float deltaTime = Time::DeltaTime();
 
-	/*float maxSpeed = GetCurrentMaxSpeed();
-	float speed = velocity.Size();
-	float decelSpeed = 2000.0f;
+	switch (moveState)
+	{
+	case MoveState::GROUND:
+		UpdateGround(deltaTime);
+		break;
 
-	speed = max(maxSpeed, speed - decelSpeed * deltaTime);
+	case MoveState::FALLING:
+		UpdateFalling(deltaTime);
+		break;
 
-	VECTOR3 velocityNorm = velocity.Normalize();
-	velocity = velocityNorm * speed;*/
+	case MoveState::RIDING:
+		UpdateRiding(deltaTime);
+		break;
+	}
+	
+	position += velocity * deltaTime;
+	
+
+	//ImGui::Begin("maxSpeed");
+	//ImGui::Text("CurrentMaxSpeed: %.2f", maxSpeed);
+	//ImGui::Text("Current Velocity: X: %.2f, Y: %.2f, Z: %.2f", velocity.x, velocity.y, velocity.z);
+	//InGui::Text("velNorm : %.2f", )
+	//ImGui::End();
+
+	ImGui::Begin("rotation");
+	ImGui::Text("rotation: X: %.2f, Y: %.2f, Z: %.2f", rotation.x * (180 / DX_PI_F), rotation.y * (180 / DX_PI_F), rotation.z * (180 / DX_PI_F));
+	ImGui::Text("Current Velocity: X: %.2f, Y: %.2f, Z: %.2f", velocity.x, velocity.y, velocity.z);
+	//InGui::Tesxt("velNorm : %.2f", )
+	ImGui::End();
+
+	Camera* cam = FindGameObject<Camera>();
+	cam->SetPlayerPosition(position);
+}
+
+void Broom::Draw()
+{
+	Object3D::Draw();
+}
+
+void Broom::UpdateGround(float deltaTime)
+{
+}
+
+void Broom::UpdateFalling(float deltaTime)
+{
+}
+
+void Broom::UpdateRiding(float deltaTime)
+{
+	if ()
+
 
 	switch (flightState)
 	{
 	case FlightState::NORMAL:
 		UpdateNormalFlight(deltaTime);
-
-		/*if (speed > maxSpeed)
-		{
-			speed = max(maxSpeed,speed - decelSpeed * deltaTime);
-		}*/
 		break;
 
 	case FlightState::BOOST:
 		UpdateBoostFlight(deltaTime);
-
-		/*if (speed > maxSpeed)
-		{
-			VECTOR3 velocityNorm = velocity.Normalize();
-			velocity = velocityNorm * maxSpeed;
-		}*/
 		break;
 	}
 
@@ -91,38 +124,6 @@ void Broom::Update()
 			velocity = velocityNorm * maxSpeed;
 		}
 	}
-
-
-
-	/*if (velocity.Size() > maxSpeed)
-	{
-		VECTOR3 velocityNorm = velocity.Normalize();
-		velocity = velocityNorm * maxSpeed;
-	}*/
-	
-	position += velocity * deltaTime;
-
-	
-
-	ImGui::Begin("maxSpeed");
-	ImGui::Text("CurrentMaxSpeed: %.2f", maxSpeed);
-	//ImGui::Text("Current Velocity: X: %.2f, Y: %.2f, Z: %.2f", velocity.x, velocity.y, velocity.z);
-	//InGui::Text("velNorm : %.2f", )
-	ImGui::End();
-
-	ImGui::Begin("rotation");
-	ImGui::Text("rotation: X: %.2f, Y: %.2f, Z: %.2f", rotation.x * (180 / DX_PI_F), rotation.y * (180 / DX_PI_F), rotation.z * (180 / DX_PI_F));
-	ImGui::Text("Current Velocity: X: %.2f, Y: %.2f, Z: %.2f", velocity.x, velocity.y, velocity.z);
-	//InGui::Tesxt("velNorm : %.2f", )
-	ImGui::End();
-
-	Camera* cam = FindGameObject<Camera>();
-	cam->SetPlayerPosition(position);
-}
-
-void Broom::Draw()
-{
-	Object3D::Draw();
 }
 
 void Broom::UpdateNormalFlight(float deltaTime)
