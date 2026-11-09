@@ -132,8 +132,12 @@ void Broom::UpdateNormalFlight(float deltaTime)
 	float ly = pad->LStickY();
 
 	float decay = powf(deceleration, deltaTime * 60.0f);
+	float t = 1.0f - powf(0.9f, deltaTime * 60.0f);
 
 	bool isOverSpeed = velocity.Size() > NORMALFLIGHT_MAX_SPEED;
+
+	//通常飛行時にピッチ回転を正面に戻す
+	rotation.x = rotation.x + (0.0f - rotation.x) * t;
 
 	if (lx != 0.0f || ly != 0.0f) //スティックを入れた
 	{
