@@ -1,6 +1,7 @@
 #include "Broom.h"
 #include "Camera.h"
 #include "Pad.h"
+#include "Stage.h"
 #include <assert.h>
 #include <algorithm>
 #include "../ImGui/imgui.h"
@@ -39,6 +40,19 @@ Broom::~Broom()
 void Broom::Update()
 {
 	float deltaTime = Time::DeltaTime();
+
+	// 地面との当たり判定
+	Stage* stage = FindGameObject<Stage>();
+	VECTOR3 pushVec = stage->CollideSphere(position + VECTOR3(0, 60, 0), 50);
+	position += pushVec;
+	//もう一回やる
+	pushVec = stage->CollideSphere(position + VECTOR3(0, 60, 0), 50);
+	position += pushVec;
+
+	/*VECTOR3 hitPos;
+	if (stage->CollideRay(position + VECTOR3(0, 20, 0), position + VECTOR3(0, -1000, 0), &hitPos)) {
+		position = hitPos;
+	}*/
 
 	switch (moveState)
 	{
@@ -85,11 +99,24 @@ void Broom::UpdateGround(float deltaTime)
 
 void Broom::UpdateFalling(float deltaTime)
 {
+	Pad* pad = FindGameObject<Pad>();
+
+	if (pad->PushTrigger(Pad::RIDE))
+	{
+		moveState = MoveState::RIDING;
+	}
+
+
 }
 
 void Broom::UpdateRiding(float deltaTime)
 {
-	if ()
+	Pad* pad = FindGameObject<Pad>();
+
+	if (pad->PushTrigger(Pad::RIDE))
+	{
+		moveState = MoveState::FALLING;
+	}
 
 
 	switch (flightState)
