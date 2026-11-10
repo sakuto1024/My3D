@@ -43,10 +43,10 @@ void Broom::Update()
 
 	// 地面との当たり判定
 	Stage* stage = FindGameObject<Stage>();
-	VECTOR3 pushVec = stage->CollideSphere(position + VECTOR3(0, 60, 0), 50);
+	VECTOR3 pushVec = stage->CollideSphere(position, 50);
 	position += pushVec;
 	//もう一回やる
-	pushVec = stage->CollideSphere(position + VECTOR3(0, 60, 0), 50);
+	pushVec = stage->CollideSphere(position, 50);
 	position += pushVec;
 
 	/*VECTOR3 hitPos;
