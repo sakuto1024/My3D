@@ -12,6 +12,8 @@ namespace
 	const float NORMALFLIGHT_MAX_SPEED = 1500.0f;
 	const float BOOSTFLIGHT_MAX_SPEED = 2300.0f;
 	const float MIN_SPEED = 100.0f;
+
+	const float G = 1500.55f;
 }
 
 Broom::Broom(VECTOR3 pos)
@@ -41,7 +43,7 @@ void Broom::Update()
 {
 	float deltaTime = Time::DeltaTime();
 
-	// 地面との当たり判定
+	// 壁との当たり判定
 	Stage* stage = FindGameObject<Stage>();
 	VECTOR3 pushVec = stage->CollideSphere(position + VECTOR3(0, 120, 0), 50);
 	position += pushVec;
@@ -49,10 +51,7 @@ void Broom::Update()
 	pushVec = stage->CollideSphere(position + VECTOR3(0, 120, 0), 50);
 	position += pushVec;
 
-	VECTOR3 hitPos;
-	if (stage->CollideRay(position + VECTOR3(0, 120, 0), position + VECTOR3(0, -0.1, 0), &hitPos)) {
-		position = hitPos;
-	}
+	
 
 	switch (moveState)
 	{
@@ -95,11 +94,75 @@ void Broom::Draw()
 
 void Broom::UpdateGround(float deltaTime)
 {
+	// 地面との当たり判定
+	Stage* stage = FindGameObject<Stage>();
+	VECTOR3 hitPos;
+	if (stage->CollideRay(position + VECTOR3(0, 120, 0), position + VECTOR3(0, -1000, 0), &hitPos)) {
+		position = hitPos;
+	}
+
+	Pad* pad = FindGameObject<Pad>();
+	float lx = pad->LStickX();
+	float ly = pad->LStickY();
+
+	if (lx != 0.0f || ly != 0.0f) //スティックを入れた
+	{
+		float angle = atan2f(lx, ly);
+		Camera* cam = FindGameObject<Camera>();
+		VECTOR3 vel = cam->Forward() * MGetRotY(angle) * 5.0f; //進むベクトル
+		VECTOR3 forward = VECTOR3(0, 0, 1) * MGetRotY(this->rotation.y); //今の、前ベクトル
+		VECTOR3 velNorm = vel.Normalize();
+		float c = velNorm.Dot(forward);
+		if (c >= cos(30.0f * DegToRad))
+		{
+			this->position += vel;
+			this->rotation.y = atan2f(vel.x, vel.z);
+		}
+		else
+		{
+			VECTOR3 right = VECTOR3(1, 0, 0) * MGetRotY(this->rotation.y);
+			float c = velNorm.Dot(right);
+			if (c > 0)
+			{
+				this->rotation.y += 30.0f * DegToRad;
+			}
+			else
+			{
+				this->rotation.y -= 30.0f * DegToRad;
+			}
+		}
+
+		
+	}
+	else 
+	{ //スティックを倒してない
+		
+	}
+	if (pad->PushTrigger(Pad::ATTACK)) {
+
+		Camera* cam = FindGameObject<Camera>();
+		cam->Delay();
+	}
 }
 
 void Broom::UpdateFalling(float deltaTime)
 {
+	Stage* stage = FindGameObject<Stage>();
+	VECTOR3 hitPos;
+	if (stage->CollideRay(position + VECTOR3(0, 120, 0), position + VECTOR3(0, -0.1, 0), &hitPos)) {
+		position = hitPos;
+		velocity = VECTOR3(0.0f, 0.0f, 0.0f);
+		moveState = MoveState::GROUND;
+		return;
+	}
+
 	Pad* pad = FindGameObject<Pad>();
+	float decay = powf(0.999f, deltaTime * 60.0f);
+
+	velocity.y -= G * deltaTime;
+
+	velocity.x = velocity.x * decay;
+	velocity.z = velocity.z * decay;
 
 	if (pad->PushTrigger(Pad::RIDE))
 	{
@@ -111,13 +174,14 @@ void Broom::UpdateFalling(float deltaTime)
 
 void Broom::UpdateRiding(float deltaTime)
 {
-	Pad* pad = FindGameObject<Pad>();
-
-	if (pad->PushTrigger(Pad::RIDE))
-	{
-		moveState = MoveState::FALLING;
+	// 地面との当たり判定
+	Stage* stage = FindGameObject<Stage>();
+	VECTOR3 hitPos;
+	if (stage->CollideRay(position + VECTOR3(0, 120, 0), position + VECTOR3(0, -0.1, 0), &hitPos)) {
+		position = hitPos;
 	}
 
+	Pad* pad = FindGameObject<Pad>();
 
 	switch (flightState)
 	{
@@ -150,6 +214,13 @@ void Broom::UpdateRiding(float deltaTime)
 			VECTOR3 velocityNorm = velocity.Normalize();
 			velocity = velocityNorm * maxSpeed;
 		}
+	}
+
+
+	if (pad->PushTrigger(Pad::RIDE))
+	{
+		moveState = MoveState::FALLING;
+		flightState = FlightState::NORMAL;
 	}
 }
 
