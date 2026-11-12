@@ -15,6 +15,8 @@ namespace
 
 	const float GROUND_MOVE_SPEED = 400.0f;
 
+	const float AIR_CONTROL_ACCELERATION = 300.0f;
+
 	const float G = 1500.55f;
 }
 
@@ -159,7 +161,47 @@ void Broom::UpdateFalling(float deltaTime)
 	VECTOR3 hitPos;
 
 	Pad* pad = FindGameObject<Pad>();
+	float lx = pad->LStickX();
+	float ly = pad->LStickY();
 	float decay = powf(0.999f, deltaTime * 60.0f);
+
+
+	if (lx != 0.0f || ly != 0.0f) //スティックを入れた
+	{
+		float angle = atan2f(lx, ly);
+		Camera* cam = FindGameObject<Camera>();
+		VECTOR3 vel = cam->Forward() * AIR_CONTROL_ACCELERATION * MGetRotY(angle); //進むベクトル
+		//VECTOR3 vel = VECTOR3(0, 0, 1) * acceleration * MGetRotY(angle); //進むベクトル
+
+		velocity.x += vel.x * deltaTime;
+		velocity.z += vel.z * deltaTime;
+
+		VECTOR3 forward = VECTOR3(0, 0, 1) * MGetRotY(this->rotation.y); //今の、前ベクトル
+		VECTOR3 velNorm = vel.Normalize();
+		float c = velNorm.Dot(forward);
+		if (c >= cos(30.0f * DegToRad))
+		{
+			//this->position += vel;
+			this->rotation.y = atan2f(vel.x, vel.z);
+		}
+		else
+		{
+			VECTOR3 right = VECTOR3(1, 0, 0) * MGetRotY(this->rotation.y);
+			float c = velNorm.Dot(right);
+			if (c > 0)
+			{
+				this->rotation.y += 30.0f * DegToRad;
+			}
+			else
+			{
+				this->rotation.y -= 30.0f * DegToRad;
+			}
+		}
+	}
+	else
+	{ //スティックを倒してない
+
+	}
 
 	velocity.y -= G * deltaTime;
 
@@ -170,7 +212,6 @@ void Broom::UpdateFalling(float deltaTime)
 	rotation.x += (0.0f - rotation.x) * t;
 
 	VECTOR3 nextPos = position + velocity * deltaTime;
-
 	if (velocity.y < 0.0f)
 	{
 		//スイープ判定
