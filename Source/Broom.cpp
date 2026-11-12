@@ -166,6 +166,9 @@ void Broom::UpdateFalling(float deltaTime)
 	velocity.x = velocity.x * decay;
 	velocity.z = velocity.z * decay;
 
+	float t = 1.0f - powf(0.9f, deltaTime * 60.0f);
+	rotation.x += (0.0f - rotation.x) * t;
+
 	VECTOR3 nextPos = position + velocity * deltaTime;
 
 	if (velocity.y < 0.0f)
@@ -174,6 +177,7 @@ void Broom::UpdateFalling(float deltaTime)
 		if (stage->CollideRay(position + VECTOR3(0, 120, 0), nextPos + VECTOR3(0, -0.1, 0), &hitPos)) {
 			position = hitPos;
 			velocity = VECTOR3(0.0f, 0.0f, 0.0f);
+			rotation.x = 0.0f;
 			moveState = MoveState::GROUND;
 			return;
 		}
