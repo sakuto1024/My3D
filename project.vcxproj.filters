@@ -86,7 +86,10 @@
     <ClCompile Include="Source\ModelViewer.cpp">
       <Filter>ModelViewer</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Broom.cpp" />
+    <ClCompile Include="Source\Broom.cpp">
+      <Filter>NewPlay</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Enemy.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Screen.h" />
@@ -187,7 +190,12 @@
     <ClInclude Include="Source\ModelViewer.h">
       <Filter>ModelViewer</Filter>
     </ClInclude>
-    <ClInclude Include="Source\Broom.h" />
+    <ClInclude Include="Source\Broom.h">
+      <Filter>NewPlay</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\Enemy.h">
+      <Filter>NewPlay</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Library">
@@ -207,6 +215,9 @@
     </Filter>
     <Filter Include="ModelViewer">
       <UniqueIdentifier>{692a9fb7-076b-4c0b-b49d-6a422b9d7395}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="NewPlay">
+      <UniqueIdentifier>{f23db442-9916-4309-8355-8d125f961ad9}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
 </Project>

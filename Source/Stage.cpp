@@ -8,6 +8,7 @@
 #include "StageObject.h"
 #include "../ImGui/imgui.h"
 #include "Broom.h"
+#include "Enemy.h"
 
 #define DEBUG_MODE false
 
@@ -141,6 +142,8 @@ void Stage::ReadMappingData(int stageNo)
 	ifs.read((char*)&h, sizeof(h));
 	//new Player(h.PlayerPosition, h.PlayerAngle);
 	new Broom(VECTOR3(0, 300, 0));
+	
+	new Enemy(VECTOR3(0, 600, 100), 0.0f);
 
 	for (int c = 0; c < h.CharaInfoNum; c++)
 	{
