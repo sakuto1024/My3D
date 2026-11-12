@@ -13,6 +13,8 @@ namespace
 	const float BOOSTFLIGHT_MAX_SPEED = 2300.0f;
 	const float MIN_SPEED = 100.0f;
 
+	const float GROUND_MOVE_SPEED = 400.0f;
+
 	const float G = 1500.55f;
 }
 
@@ -97,8 +99,13 @@ void Broom::UpdateGround(float deltaTime)
 	// 地面との当たり判定
 	Stage* stage = FindGameObject<Stage>();
 	VECTOR3 hitPos;
-	if (stage->CollideRay(position + VECTOR3(0, 120, 0), position + VECTOR3(0, -1000, 0), &hitPos)) {
+	if (stage->CollideRay(position + VECTOR3(0, 120, 0), position + VECTOR3(0, -10, 0), &hitPos)) {
 		position = hitPos;
+	}
+	else
+	{
+		moveState = MoveState::FALLING;
+		return;
 	}
 
 	Pad* pad = FindGameObject<Pad>();
@@ -109,13 +116,16 @@ void Broom::UpdateGround(float deltaTime)
 	{
 		float angle = atan2f(lx, ly);
 		Camera* cam = FindGameObject<Camera>();
-		VECTOR3 vel = cam->Forward() * MGetRotY(angle) * 5.0f; //進むベクトル
+		VECTOR3 vel = cam->Forward() * MGetRotY(angle); //進むベクトル
+		
+		velocity = vel * GROUND_MOVE_SPEED;
+		
 		VECTOR3 forward = VECTOR3(0, 0, 1) * MGetRotY(this->rotation.y); //今の、前ベクトル
 		VECTOR3 velNorm = vel.Normalize();
 		float c = velNorm.Dot(forward);
 		if (c >= cos(30.0f * DegToRad))
 		{
-			this->position += vel;
+			/*this->position += vel;*/
 			this->rotation.y = atan2f(vel.x, vel.z);
 		}
 		else
@@ -131,17 +141,15 @@ void Broom::UpdateGround(float deltaTime)
 				this->rotation.y -= 30.0f * DegToRad;
 			}
 		}
-
-		
 	}
 	else 
 	{ //スティックを倒してない
-		
+		velocity = VECTOR3(0, 0, 0);
 	}
-	if (pad->PushTrigger(Pad::ATTACK)) {
 
-		Camera* cam = FindGameObject<Camera>();
-		cam->Delay();
+	if (pad->PushTrigger(Pad::RIDE))
+	{
+		moveState = MoveState::RIDING;
 	}
 }
 
@@ -149,12 +157,6 @@ void Broom::UpdateFalling(float deltaTime)
 {
 	Stage* stage = FindGameObject<Stage>();
 	VECTOR3 hitPos;
-	if (stage->CollideRay(position + VECTOR3(0, 120, 0), position + VECTOR3(0, -0.1, 0), &hitPos)) {
-		position = hitPos;
-		velocity = VECTOR3(0.0f, 0.0f, 0.0f);
-		moveState = MoveState::GROUND;
-		return;
-	}
 
 	Pad* pad = FindGameObject<Pad>();
 	float decay = powf(0.999f, deltaTime * 60.0f);
@@ -163,6 +165,19 @@ void Broom::UpdateFalling(float deltaTime)
 
 	velocity.x = velocity.x * decay;
 	velocity.z = velocity.z * decay;
+
+	VECTOR3 nextPos = position + velocity * deltaTime;
+
+	if (velocity.y < 0.0f)
+	{
+		//スイープ判定
+		if (stage->CollideRay(position + VECTOR3(0, 120, 0), nextPos + VECTOR3(0, -0.1, 0), &hitPos)) {
+			position = hitPos;
+			velocity = VECTOR3(0.0f, 0.0f, 0.0f);
+			moveState = MoveState::GROUND;
+			return;
+		}
+	}
 
 	if (pad->PushTrigger(Pad::RIDE))
 	{
