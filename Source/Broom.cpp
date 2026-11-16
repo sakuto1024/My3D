@@ -78,7 +78,7 @@ void Broom::Update()
 	Pad* pad = FindGameObject<Pad>();
 	if (pad->PushTrigger(Pad::ATTACK))
 	{
-		new MagicBullet(VECTOR3(position.x, position.y + 100.0f, position.z), rotation, VECTOR3(0, 0, 1000), 10, 1);
+		new MagicBullet(VECTOR3(position.x, position.y + 100.0f, position.z), rotation, VECTOR3(0, 0, 2000), 10, 1);
 	}
 	
 	
