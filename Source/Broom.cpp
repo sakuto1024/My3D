@@ -2,6 +2,7 @@
 #include "Camera.h"
 #include "Pad.h"
 #include "Stage.h"
+#include "MagicBullet.h"
 #include <assert.h>
 #include <algorithm>
 #include "../ImGui/imgui.h"
@@ -73,6 +74,13 @@ void Broom::Update()
 	}
 	
 	position += velocity * deltaTime;
+
+	Pad* pad = FindGameObject<Pad>();
+	if (pad->PushTrigger(Pad::ATTACK))
+	{
+		new MagicBullet(VECTOR3(position.x, position.y + 100.0f, position.z), rotation, VECTOR3(0, 0, 1000), 10, 1);
+	}
+	
 	
 
 	//ImGui::Begin("maxSpeed");

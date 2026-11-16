@@ -1,5 +1,8 @@
 #pragma once
 #include "Object3D.h"
+#include "MagicBullet.h"
+
+
 
 class CapsuleE {
 public:
@@ -22,9 +25,13 @@ public:
 	void Update() override;
 	void Draw() override;
 
+	bool CheckBulletHitCharacter(VECTOR3 bPos, float bRad);
+
 
 private:
 	CapsuleE* capsule;
 	VECTOR3 spawnPoint;
+
+	float health;
 
 };

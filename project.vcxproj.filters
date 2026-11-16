@@ -89,7 +89,12 @@
     <ClCompile Include="Source\Broom.cpp">
       <Filter>NewPlay</Filter>
     </ClCompile>
-    <ClCompile Include="Source\Enemy.cpp" />
+    <ClCompile Include="Source\MagicBullet.cpp">
+      <Filter>NewPlay</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\Enemy.cpp">
+      <Filter>NewPlay</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Screen.h" />
@@ -194,6 +199,9 @@
       <Filter>NewPlay</Filter>
     </ClInclude>
     <ClInclude Include="Source\Enemy.h">
+      <Filter>NewPlay</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\MagicBullet.h">
       <Filter>NewPlay</Filter>
     </ClInclude>
   </ItemGroup>

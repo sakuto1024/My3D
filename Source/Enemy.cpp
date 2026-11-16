@@ -12,6 +12,7 @@ Enemy::Enemy(VECTOR3 pos, float rotY)
 	rotation = VECTOR3(0, rotY, 0);
 
 	capsule = new CapsuleE(VECTOR3(0, 120, 0), VECTOR3(0, 0, 0), 50);
+	health = 3.0f;
 }
 
 Enemy::~Enemy()
@@ -29,10 +30,115 @@ void Enemy::Draw()
 	// カプセルを表示
 
 	int wp = MV1SearchFrame(hModel, "wp");
-	MATRIX m = MV1GetFrameLocalWorldMatrix(hModel, wp);
+	//MATRIX m = MV1GetFrameLocalWorldMatrix(hModel, wp);
 
 	VECTOR3 p1 = (capsule->top + position);
 	VECTOR3 p2 = (capsule->bottom + position);
 
 	DrawCapsule3D(p1, p2, capsule->radius, 10, COL_RED, COL_RED, FALSE);
 }
+
+bool Enemy::CheckBulletHitCharacter(VECTOR3 bPos, float bRad)
+{
+    // 1. キャラクターの足元(pos)からカプセルの線分（両端の球の中心 P1, P2）を作る
+    // 半径分だけ上下を内側にずらすのがポイント
+    VECTOR3 p1 = VAdd(position, VGet(0.0f, capsule->radius, 0.0f));
+    VECTOR p2 = VAdd(position, VGet(0.0f, VSize(capsule->top - capsule->bottom) - capsule->radius, 0.0f));
+
+    // 身長が半径*2より小さい場合の安全対策
+    if (p2.y < p1.y) p2.y = p1.y;
+
+    // 2. 線分 P1-P2 上で、弾の中心(bullet.pos)に最も近い点 Q を求める
+    VECTOR v = VSub(p2, p1);
+    VECTOR w = VSub(bPos, p1);
+
+    float c1 = VDot(w, v);
+    float c2 = VDot(v, v);
+    VECTOR q; // 最近傍点
+
+    if (c1 <= 0.0f)
+    {
+        q = p1;
+    }
+    else if (c2 <= c1)
+    {
+        q = p2;
+    }
+    else
+    {
+        float b = c1 / c2;
+        q = VAdd(p1, VScale(v, b));
+    }
+
+    // 3. 距離の2乗で判定（ルート計算を省いて高速化）
+    VECTOR diff = VSub(bPos, q);
+    float distSq = VDot(diff, diff);
+    float rSum = capsule->radius + bRad;
+
+    if (distSq <= rSum * rSum)
+    {
+        // 当たった場合、キャラクター表面のヒット座標を算出
+        //if (outHitPos != nullptr)
+        //{
+        //    VECTOR dir = VNorm(diff); // Qから弾への方向
+        //    *outHitPos = VAdd(q, VScale(dir, capsule->radius));
+        //}
+        return true;
+    }
+
+    return false;
+}
+
+//// カプセル（キャラクター）と球（弾）の当たり判定
+//// outHitPos : 当たった場所の座標を受け取る変数
+//bool CheckBulletHitCharacter(const MagicBullet& bullet, VECTOR* outHitPos = nullptr) 
+//{
+//    // 1. キャラクターの足元(pos)からカプセルの線分（両端の球の中心 P1, P2）を作る
+//    // 半径分だけ上下を内側にずらすのがポイント
+//    VECTOR3 p1 = VAdd(position, VGet(0.0f, capsule->radius, 0.0f));
+//    VECTOR p2 = VAdd(chara.pos, VGet(0.0f, chara.height - chara.radius, 0.0f));
+//
+//    // 身長が半径*2より小さい場合の安全対策
+//    if (p2.y < p1.y) p2.y = p1.y;
+//
+//    // 2. 線分 P1-P2 上で、弾の中心(bullet.pos)に最も近い点 Q を求める
+//    VECTOR v = VSub(p2, p1);
+//    VECTOR w = VSub(bullet.pos, p1);
+//
+//    float c1 = VDot(w, v);
+//    float c2 = VDot(v, v);
+//    VECTOR q; // 最近傍点
+//
+//    if (c1 <= 0.0f) 
+//    {
+//        q = p1;
+//    }
+//    else if (c2 <= c1) 
+//    {
+//        q = p2;
+//    }
+//    else 
+//    {
+//        float b = c1 / c2;
+//        q = VAdd(p1, VScale(v, b));
+//    }
+//
+//    // 3. 距離の2乗で判定（ルート計算を省いて高速化）
+//    VECTOR diff = VSub(bullet.pos, q);
+//    float distSq = VDot(diff, diff);
+//    float rSum = chara.radius + bullet.radius;
+//
+//    if (distSq <= rSum * rSum) 
+//    {
+//        // 当たった場合、キャラクター表面のヒット座標を算出
+//        if (outHitPos != nullptr) 
+//        {
+//            VECTOR dir = VNorm(diff); // Qから弾への方向
+//            *outHitPos = VAdd(q, VScale(dir, chara.radius));
+//        }
+//        return true;
+//    }
+//
+//    return false;
+//}
+//
