@@ -27,20 +27,24 @@ void MagicBullet::Update()
 	lifeTime -= dt;
 
 	if (lifeTime <= 0.0f)
+	{
 		DestroyMe();
+		return;
+	}
 
 	auto enemies = FindGameObjects<Enemy>();
 	for (auto e : enemies)
 	{
 		if (e->CheckBulletHitCharacter(position, radius))
 		{
-			e->DestroyMe();
+			e->OnDamage(1.5f);
 			DestroyMe();
+			return;  //for文から抜ける
 		}
 	}
 }
 
 void MagicBullet::Draw()
 {
-	DrawSphere3D(position, radius, 10, GetColor(0, 0, 255), GetColor(0, 0, 255), TRUE);
+	DrawSphere3D(position, radius, 10, GetColor(0, 255, 255), GetColor(0, 255, 255), TRUE);
 }

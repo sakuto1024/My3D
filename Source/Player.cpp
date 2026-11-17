@@ -76,7 +76,7 @@ void Player::Draw()
 		VECTOR3 p2 = VECTOR3(0, -100, 0) * m;
 		DrawLine3D(p2, p, GetColor(255, 0, 0));
 
-		DrawSphere3D(position + VECTOR3(0, 60, 0), 50, 20, GetColor(255, 0, 0), GetColor(255, 0, 0), 0);
+		//DrawSphere3D(position + VECTOR3(0, 60, 0), 50, 20, GetColor(255, 0, 0), GetColor(255, 0, 0), 0);
 
 		DrawFormatString(400, 100, GetColor(255, 255, 255), "Player %f, %f, %f", position.x, position.y, position.z);
 	}

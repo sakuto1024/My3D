@@ -35,7 +35,7 @@ Broom::Broom(VECTOR3 pos)
 	acceleration = 1000.0f;
 	deceleration = 0.97f;
 
-	moveState = MoveState::RIDING;
+	moveState = MoveState::GROUND;
 	flightState = FlightState::NORMAL;
 	//currentMaxSpeed = NORMALFLIGHT_MAX_SPEED;
 }
@@ -78,7 +78,7 @@ void Broom::Update()
 	Pad* pad = FindGameObject<Pad>();
 	if (pad->PushTrigger(Pad::ATTACK))
 	{
-		new MagicBullet(VECTOR3(position.x, position.y + 100.0f, position.z), rotation, VECTOR3(0, 0, 2000), 10, 1);
+		new MagicBullet(VECTOR3(position.x, position.y + 100.0f, position.z), rotation, VECTOR3(0, 0, 3000), 10, 1);
 	}
 	
 	
@@ -90,8 +90,9 @@ void Broom::Update()
 	//ImGui::End();
 
 	ImGui::Begin("rotation");
+	ImGui::Text("position: X: %.2f, Y: %.2f, Z: %.2f", position.x, position.y, position.z);
 	ImGui::Text("rotation: X: %.2f, Y: %.2f, Z: %.2f", rotation.x * (180 / DX_PI_F), rotation.y * (180 / DX_PI_F), rotation.z * (180 / DX_PI_F));
-	ImGui::Text("Current Velocity: X: %.2f, Y: %.2f, Z: %.2f", velocity.x, velocity.y, velocity.z);
+	ImGui::Text("velocity: X: %.2f, Y: %.2f, Z: %.2f", velocity.x, velocity.y, velocity.z);
 	//InGui::Tesxt("velNorm : %.2f", )
 	ImGui::End();
 

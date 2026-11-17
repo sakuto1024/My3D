@@ -26,6 +26,7 @@ public:
 	void Draw() override;
 
 	bool CheckBulletHitCharacter(VECTOR3 bPos, float bRad);
+	void OnDamage(float dmg);
 
 
 private:

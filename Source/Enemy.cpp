@@ -1,5 +1,6 @@
 #include "Enemy.h"
 #include <assert.h>
+#include "../ImGui/imgui.h"
 
 Enemy::Enemy(VECTOR3 pos, float rotY)
 {
@@ -24,6 +25,9 @@ Enemy::~Enemy()
 
 void Enemy::Update()
 {
+    ImGui::Begin("EnemyHealth");
+    ImGui::Text("HP: %f", health);
+    ImGui::End();
 }
 
 void Enemy::Draw()
@@ -34,18 +38,20 @@ void Enemy::Draw()
 	int wp = MV1SearchFrame(hModel, "wp");
 	//MATRIX m = MV1GetFrameLocalWorldMatrix(hModel, wp);
 
-	VECTOR3 p1 = (capsule->top + position - VECTOR3(0, 50, 0));
-	VECTOR3 p2 = (capsule->bottom + position - VECTOR3(0, 50, 0));
+    VECTOR3 p1 = capsule->bottom + position - VECTOR3(0, 50, 0);
+    VECTOR3 p2 = capsule->top + position - VECTOR3(0, 50, 0);
 
-	DrawCapsule3D(p1, p2, capsule->radius, 10, COL_RED, COL_RED, FALSE);
+	//DrawCapsule3D(p1, p2, capsule->radius, 10, COL_RED, COL_RED, FALSE);
 }
 
 bool Enemy::CheckBulletHitCharacter(VECTOR3 bPos, float bRad)
 {
     // 1. キャラクターの足元(pos)からカプセルの線分（両端の球の中心 P1, P2）を作る
     // 半径分だけ上下を内側にずらすのがポイント
-    VECTOR3 p1 = VAdd(position, VGet(0.0f, capsule->radius, 0.0f));
-    VECTOR p2 = VAdd(position, VGet(0.0f, VSize(capsule->top - capsule->bottom) - capsule->radius, 0.0f));
+  /*  VECTOR3 p1 = VAdd(position, VGet(0.0f, capsule->radius, 0.0f));
+    VECTOR p2 = VAdd(position, VGet(0.0f, VSize(capsule->top - capsule->bottom) - capsule->radius, 0.0f));*/
+    VECTOR3 p1 = capsule->bottom + position - VECTOR3(0, 50, 0);
+    VECTOR3 p2 = capsule->top + position - VECTOR3(0, 50, 0);
 
     // 身長が半径*2より小さい場合の安全対策
     if (p2.y < p1.y) p2.y = p1.y;
@@ -89,6 +95,16 @@ bool Enemy::CheckBulletHitCharacter(VECTOR3 bPos, float bRad)
     }
 
     return false;
+}
+
+void Enemy::OnDamage(float dmg)
+{
+    health -= dmg;
+
+    if (health <= 0.0f)
+    {
+        DestroyMe();
+    }
 }
 
 //// カプセル（キャラクター）と球（弾）の当たり判定
