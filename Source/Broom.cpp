@@ -456,3 +456,9 @@ VECTOR3 Broom::Forward()
 {
 	return VECTOR3(0, 0, 1) * MGetRotX(rotation.x) * MGetRotY(rotation.y);
 }
+
+bool Broom::CheckHitEnemyBullet(VECTOR3 bPos, float radius)
+{
+	
+
+}

@@ -158,6 +158,7 @@
     <ClInclude Include="Source\Broom.h" />
     <ClInclude Include="Source\Camera.h" />
     <ClInclude Include="Source\Enemy.h" />
+    <ClInclude Include="Source\EnemyBullet.h" />
     <ClInclude Include="Source\Goblin.h" />
     <ClInclude Include="Source\Golem.h" />
     <ClInclude Include="Source\Light.h" />
@@ -193,6 +194,7 @@
     <ClCompile Include="Source\Broom.cpp" />
     <ClCompile Include="Source\Camera.cpp" />
     <ClCompile Include="Source\Enemy.cpp" />
+    <ClCompile Include="Source\EnemyBullet.cpp" />
     <ClCompile Include="Source\Goblin.cpp" />
     <ClCompile Include="Source\Golem.cpp" />
     <ClCompile Include="Source\Light.cpp" />

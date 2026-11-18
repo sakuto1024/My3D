@@ -25,6 +25,8 @@ public:
 
 	VECTOR3 Forward();
 
+	bool CheckHitEnemyBullet(VECTOR3 bPos, float radius);
+
 private:
 	//速度ベクトル
 	VECTOR3 velocity;

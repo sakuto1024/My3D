@@ -28,10 +28,24 @@ public:
 	bool CheckBulletHitCharacter(VECTOR3 bPos, float bRad);
 	void OnDamage(float dmg);
 
+	void UpdateWait(float deltaTime);
+	void UpdateWindup(float deltaTime);
+	void UpdateAttacking(float deltaTime);
+	void UpdateRecovery(float deltaTime);
 
 private:
 	CapsuleE* capsule;
 	VECTOR3 spawnPoint;
+
+	enum class AttackState
+	{
+		WAIT,
+		WINDUP,
+		ATTACKING,
+		RECOVERY
+	};
+	AttackState attackState;
+	float stateTimer;
 
 	float health;
 

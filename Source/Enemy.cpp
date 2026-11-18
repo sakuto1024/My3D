@@ -1,6 +1,8 @@
 #include "Enemy.h"
 #include <assert.h>
 #include "../ImGui/imgui.h"
+#include "Broom.h"
+#include "EnemyBullet.h"
 
 Enemy::Enemy(VECTOR3 pos, float rotY)
 {
@@ -16,6 +18,9 @@ Enemy::Enemy(VECTOR3 pos, float rotY)
 
 	capsule = new CapsuleE(VECTOR3(0, 120, 0), VECTOR3(0, 0, 0), 50);
 	health = 3.0f;
+
+    attackState = AttackState::WAIT;
+    stateTimer = 0.0f;
 }
 
 Enemy::~Enemy()
@@ -25,6 +30,27 @@ Enemy::~Enemy()
 
 void Enemy::Update()
 {
+    float deltaTime = Time::DeltaTime();
+
+    switch (attackState)
+    {
+    case AttackState::WAIT:
+        UpdateWait(deltaTime);
+        break;
+
+    case AttackState::WINDUP:
+        UpdateWindup(deltaTime);
+        break;
+
+    case AttackState::ATTACKING:
+        UpdateAttacking(deltaTime);
+        break;
+
+    case AttackState::RECOVERY:
+        UpdateRecovery(deltaTime);
+        break;
+    }
+
     ImGui::Begin("EnemyHealth");
     ImGui::Text("HP: %f", health);
     ImGui::End();
@@ -104,6 +130,84 @@ void Enemy::OnDamage(float dmg)
     if (health <= 0.0f)
     {
         DestroyMe();
+    }
+}
+
+void Enemy::UpdateWait(float deltaTime)
+{
+    stateTimer += deltaTime;
+    if (stateTimer >= 5.0f)
+    {
+        stateTimer = 0.0f;
+        attackState = AttackState::WINDUP;
+        return;
+    }
+
+    Broom* b = FindGameObject<Broom>();
+    VECTOR3 toBroom = b->GetPosition() - position;  //自分(ゴブリン)からプレイヤーのベクトル
+
+    //position += Forward() * 3.0f;
+    //右にいれば、角度を増やす
+
+    VECTOR3 right = VECTOR3(-1, 0, 0) * MGetRotY(rotation.y);
+    VECTOR3 up = VECTOR3(0, 1, 0) * MGetRotX(rotation.x) * MGetRotY(rotation.y);
+    VECTOR3 bNorm = toBroom.Normalize();
+
+    float ip = right.Dot(bNorm);
+    float iq = up.Dot(bNorm);
+
+    if (ip > 0)
+    {
+        rotation.y += 1.0f * DegToRad;
+    }
+    //左にいれば、角度を減らす
+    else if (ip < 0)
+    {
+        rotation.y -= 1.0f * DegToRad;
+    }
+
+    if (iq > 0)
+    {
+        rotation.x += 1.0f * DegToRad;
+    }
+    else if (iq < 0)
+    {
+        rotation.x -= 1.0f * DegToRad;
+    }
+
+    //VECTOR3 f = spawnPoint - position;
+    //if (f.Size() > 1000.0f) //行動範囲(テリトリー)の外
+    //{
+    //    state = sGoBack;
+    //}
+}
+
+void Enemy::UpdateWindup(float deltaTime)
+{
+    stateTimer += deltaTime;
+    if (stateTimer >= 1.0f)
+    {
+        stateTimer = 0.0f;
+        attackState = AttackState::ATTACKING;
+        return;
+    }
+}
+
+void Enemy::UpdateAttacking(float deltaTime)
+{
+    new EnemyBullet(VECTOR3(position.x, position.y + 100, position.z), rotation, VECTOR3(0, 0, -3000), 10, 1);
+
+    attackState = AttackState::RECOVERY;
+}
+
+void Enemy::UpdateRecovery(float deltaTime)
+{
+    stateTimer += deltaTime;
+    if (stateTimer >= 1.0f)
+    {
+        stateTimer = 0.0f;
+        attackState = AttackState::WAIT;
+        return;
     }
 }
 
