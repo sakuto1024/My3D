@@ -38,10 +38,14 @@ Broom::Broom(VECTOR3 pos)
 	moveState = MoveState::GROUND;
 	flightState = FlightState::NORMAL;
 	//currentMaxSpeed = NORMALFLIGHT_MAX_SPEED;
+
+	hitSphereP = new HitSphereP(VECTOR3(0.0f, 120.0f, 0.0f), 50.0f);
+	health = 100.0f;
 }
 
 Broom::~Broom()
 {
+	delete hitSphereP;
 }
 
 void Broom::Update()
@@ -93,7 +97,7 @@ void Broom::Update()
 	ImGui::Text("position: X: %.2f, Y: %.2f, Z: %.2f", position.x, position.y, position.z);
 	ImGui::Text("rotation: X: %.2f, Y: %.2f, Z: %.2f", rotation.x * (180 / DX_PI_F), rotation.y * (180 / DX_PI_F), rotation.z * (180 / DX_PI_F));
 	ImGui::Text("velocity: X: %.2f, Y: %.2f, Z: %.2f", velocity.x, velocity.y, velocity.z);
-	//InGui::Tesxt("velNorm : %.2f", )
+	ImGui::Text("HP: %.2f", health);
 	ImGui::End();
 
 	Camera* cam = FindGameObject<Camera>();
@@ -103,6 +107,11 @@ void Broom::Update()
 void Broom::Draw()
 {
 	Object3D::Draw();
+
+	VECTOR3 pos = hitSphereP->position + position;
+	float r = hitSphereP->radius;
+
+	DrawSphere3D(pos, r, 10, GetColor(255, 0, 0), GetColor(255, 0, 0), FALSE);
 }
 
 void Broom::UpdateGround(float deltaTime)
@@ -459,6 +468,31 @@ VECTOR3 Broom::Forward()
 
 bool Broom::CheckHitEnemyBullet(VECTOR3 bPos, float radius)
 {
-	
+	VECTOR3 center = position + hitSphereP->position;
+	float dist = (center.x - bPos.x) * (center.x - bPos.x) + 
+			     (center.y - bPos.y) * (center.y - bPos.y) + 
+		         (center.z - bPos.z) * (center.z - bPos.z);
 
+	float addRad = (radius + hitSphereP->radius) * (radius + hitSphereP->radius);
+
+	ImGui::Begin("bullet");
+	ImGui::Text("dist: %.2f", dist);
+	ImGui::End();
+
+	if (dist < addRad)
+	{
+		return true;
+	}
+
+	return false;
+}
+
+void Broom::OnDamage(float dmg)
+{
+	health -= dmg;
+
+	if (health <= 0.0f)
+	{
+		DestroyMe();
+	}
 }

@@ -1,4 +1,5 @@
 #include "EnemyBullet.h"
+#include "Broom.h"
 #include <assert.h>
 
 
@@ -27,6 +28,19 @@ void EnemyBullet::Update()
 
 	if (lifeTime <= 0.0f)
 	{
+		DestroyMe();
+		return;
+	}
+
+	Broom* broom = FindGameObject<Broom>();
+	if (broom == nullptr)
+	{
+		return;
+	}
+
+	if (broom->CheckHitEnemyBullet(position, radius))
+	{
+		broom->OnDamage(1.0f);
 		DestroyMe();
 		return;
 	}

@@ -195,7 +195,7 @@ void Enemy::UpdateWindup(float deltaTime)
 
 void Enemy::UpdateAttacking(float deltaTime)
 {
-    new EnemyBullet(VECTOR3(position.x, position.y + 100, position.z), rotation, VECTOR3(0, 0, -3000), 10, 1);
+    new EnemyBullet(VECTOR3(position.x, position.y + 100, position.z), rotation, VECTOR3(0, 0, -3000), 10, 5);
 
     attackState = AttackState::RECOVERY;
 }

@@ -1,6 +1,19 @@
 #pragma once
 #include "Object3D.h"
 
+class HitSphereP
+{
+public:
+	VECTOR3 position;
+	float radius;
+	HitSphereP(VECTOR3 pos, float r)
+	{
+		position = pos;
+		radius = r;
+	}
+};
+
+
 class Broom;
 
 class Broom : public Object3D
@@ -26,6 +39,7 @@ public:
 	VECTOR3 Forward();
 
 	bool CheckHitEnemyBullet(VECTOR3 bPos, float radius);
+	void OnDamage(float dmg);
 
 private:
 	//速度ベクトル
@@ -53,6 +67,10 @@ private:
 		FLIGHT_STATE_MAX
 	};
 	FlightState flightState;
+
+	HitSphereP* hitSphereP;
+
+	float health;
 
 protected:
 	Broom* broom;
