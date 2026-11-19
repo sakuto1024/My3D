@@ -143,37 +143,39 @@ void Enemy::UpdateWait(float deltaTime)
         return;
     }
 
-    Broom* b = FindGameObject<Broom>();
-    VECTOR3 toBroom = b->GetPosition() - position;  //自分(ゴブリン)からプレイヤーのベクトル
+    UpdateAimToPlayer(deltaTime);
 
-    //position += Forward() * 3.0f;
-    //右にいれば、角度を増やす
+    //Broom* b = FindGameObject<Broom>();
+    //VECTOR3 toBroom = b->GetPosition() - position;  //自分(ゴブリン)からプレイヤーのベクトル
 
-    VECTOR3 right = VECTOR3(-1, 0, 0) * MGetRotY(rotation.y);
-    VECTOR3 up = VECTOR3(0, 1, 0) * MGetRotX(rotation.x) * MGetRotY(rotation.y);
-    VECTOR3 bNorm = toBroom.Normalize();
+    ////position += Forward() * 3.0f;
+    ////右にいれば、角度を増やす
 
-    float ip = right.Dot(bNorm);
-    float iq = up.Dot(bNorm);
+    //VECTOR3 right = VECTOR3(-1, 0, 0) * MGetRotY(rotation.y);
+    //VECTOR3 up = VECTOR3(0, 1, 0) * MGetRotX(rotation.x) * MGetRotY(rotation.y);
+    //VECTOR3 bNorm = toBroom.Normalize();
 
-    if (ip > 0)
-    {
-        rotation.y += 1.0f * DegToRad;
-    }
-    //左にいれば、角度を減らす
-    else if (ip < 0)
-    {
-        rotation.y -= 1.0f * DegToRad;
-    }
+    //float ip = right.Dot(bNorm);
+    //float iq = up.Dot(bNorm);
 
-    if (iq > 0)
-    {
-        rotation.x += 1.0f * DegToRad;
-    }
-    else if (iq < 0)
-    {
-        rotation.x -= 1.0f * DegToRad;
-    }
+    //if (ip > 0)
+    //{
+    //    rotation.y += 1.0f * DegToRad;
+    //}
+    ////左にいれば、角度を減らす
+    //else if (ip < 0)
+    //{
+    //    rotation.y -= 1.0f * DegToRad;
+    //}
+
+    //if (iq > 0)
+    //{
+    //    rotation.x += 1.0f * DegToRad;
+    //}
+    //else if (iq < 0)
+    //{
+    //    rotation.x -= 1.0f * DegToRad;
+    //}
 
     //VECTOR3 f = spawnPoint - position;
     //if (f.Size() > 1000.0f) //行動範囲(テリトリー)の外
@@ -190,6 +192,11 @@ void Enemy::UpdateWindup(float deltaTime)
         stateTimer = 0.0f;
         attackState = AttackState::ATTACKING;
         return;
+    }
+
+    if (stateTimer <= 0.7f)
+    {
+        UpdateAimToPlayer(deltaTime);
     }
 }
 
@@ -208,6 +215,49 @@ void Enemy::UpdateRecovery(float deltaTime)
         stateTimer = 0.0f;
         attackState = AttackState::WAIT;
         return;
+    }
+}
+
+void Enemy::UpdateAimToPlayer(float deltaTime)
+{
+    Broom* b = FindGameObject<Broom>();
+
+    if (b == nullptr)
+    {
+        return;
+    }
+
+    VECTOR3 toBroom = b->GetPosition() - position;  //自分(ゴブリン)からプレイヤーのベクトル
+
+    //position += Forward() * 3.0f;
+    //右にいれば、角度を増やす
+
+    VECTOR3 right = VECTOR3(-1, 0, 0) * MGetRotY(rotation.y);
+    VECTOR3 up = VECTOR3(0, 1, 0) * MGetRotX(rotation.x) * MGetRotY(rotation.y);
+    VECTOR3 bNorm = toBroom.Normalize();
+
+    float ip = right.Dot(bNorm);
+    float iq = up.Dot(bNorm);
+
+    const float turnSpeed = 60.0f * DegToRad;
+
+    if (ip > 0)
+    {
+        rotation.y += turnSpeed * deltaTime;
+    }
+    //左にいれば、角度を減らす
+    else if (ip < 0)
+    {
+        rotation.y -= turnSpeed * deltaTime;
+    }
+
+    if (iq > 0)
+    {
+        rotation.x += turnSpeed * deltaTime;
+    }
+    else if (iq < 0)
+    {
+        rotation.x -= turnSpeed * deltaTime;
     }
 }
 

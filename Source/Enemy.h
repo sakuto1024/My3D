@@ -33,6 +33,8 @@ public:
 	void UpdateAttacking(float deltaTime);
 	void UpdateRecovery(float deltaTime);
 
+	void UpdateAimToPlayer(float deltaTime);
+
 private:
 	CapsuleE* capsule;
 	VECTOR3 spawnPoint;
