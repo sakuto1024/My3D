@@ -15,6 +15,7 @@ public:
 
 
 class Broom;
+class Enemy;
 
 class Broom : public Object3D
 {
@@ -71,6 +72,8 @@ private:
 	HitSphereP* hitSphereP;
 
 	float health;
+
+	Enemy* lockOnTarget;
 
 protected:
 	Broom* broom;

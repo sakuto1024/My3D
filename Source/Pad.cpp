@@ -75,6 +75,11 @@ void Pad::Update()
 		inputState.Buttons[RIDE] = 1;
 	}
 
+	if (CheckHitKey(KEY_INPUT_F))
+	{
+		inputState.Buttons[LOCK_ON] = 1;
+	}
+
 	ImGui::Begin("PAD");
 	int x = inputState.ThumbLX;
 	int y = inputState.ThumbLY;

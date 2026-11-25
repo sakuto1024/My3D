@@ -35,6 +35,9 @@ public:
 
 	void UpdateAimToPlayer(float deltaTime);
 
+	bool IsAlive() { return isAlive; }
+	void Dead() { isAlive = false; }
+
 private:
 	CapsuleE* capsule;
 	VECTOR3 spawnPoint;
@@ -50,5 +53,5 @@ private:
 	float stateTimer;
 
 	float health;
-
+	bool isAlive;
 };

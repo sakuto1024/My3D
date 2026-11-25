@@ -21,6 +21,8 @@ Enemy::Enemy(VECTOR3 pos, float rotY)
 
     attackState = AttackState::WAIT;
     stateTimer = 0.0f;
+
+    isAlive = true;
 }
 
 Enemy::~Enemy()
@@ -129,6 +131,7 @@ void Enemy::OnDamage(float dmg)
 
     if (health <= 0.0f)
     {
+        Dead();
         DestroyMe();
     }
 }

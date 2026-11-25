@@ -3,6 +3,7 @@
 #include "Pad.h"
 #include "Stage.h"
 #include "MagicBullet.h"
+#include "Enemy.h"
 #include <assert.h>
 #include <algorithm>
 #include "../ImGui/imgui.h"
@@ -41,6 +42,8 @@ Broom::Broom(VECTOR3 pos)
 
 	hitSphereP = new HitSphereP(VECTOR3(0.0f, 120.0f, 0.0f), 50.0f);
 	health = 100.0f;
+
+	lockOnTarget = nullptr;
 }
 
 Broom::~Broom()
@@ -79,13 +82,76 @@ void Broom::Update()
 	
 	position += velocity * deltaTime;
 
+	Enemy* enemy = nullptr;
+	auto enemies = FindGameObjects<Enemy>();
+	bool found = false;
+
+	for (Enemy* en : enemies)
+	{
+		if (lockOnTarget == en && en->IsAlive())
+		{
+			found = true;
+			break;
+		}
+	}
+
+	if (!found)
+	{
+		lockOnTarget = nullptr;
+	}
+
 	Pad* pad = FindGameObject<Pad>();
 	if (pad->PushTrigger(Pad::ATTACK))
 	{
 		new MagicBullet(VECTOR3(position.x, position.y + 100.0f, position.z), rotation, VECTOR3(0, 0, 3000), 10, 1);
 	}
 	
-	
+	if (pad->PushTrigger(Pad::LOCK_ON))
+	{
+		if (lockOnTarget != nullptr)
+		{
+			lockOnTarget = nullptr;
+		}
+		else
+		{
+			Enemy* nearestEnemy = nullptr;
+			float minDistance = 999999.0f;
+
+			//std::list<Character*> objs = FindGameObjects<Character>();
+
+			auto enemies = FindGameObjects<Enemy>();
+			for (Enemy* en : enemies)
+			{
+
+				VECTOR3 enCenter = en->GetPosition();
+				VECTOR3 myCenter = position;
+
+				float currentDistance = VSize(enCenter - myCenter);
+
+				if (currentDistance < minDistance)
+				{
+					minDistance = currentDistance;
+					nearestEnemy = en;
+				}
+			}
+
+
+			if (nearestEnemy != nullptr)
+			{
+				lockOnTarget = nearestEnemy;
+			}
+		}
+	}
+
+	if (lockOnTarget != nullptr)
+	{
+		ImGui::Begin("LockOnTarget");
+		ImGui::Text("position: X: %.2f, Y: %.2f, Z: %.2f", lockOnTarget->GetPosition().x,
+			lockOnTarget->GetPosition().y,
+			lockOnTarget->GetPosition().z);
+		ImGui::End();
+	}
+
 
 	//ImGui::Begin("maxSpeed");
 	//ImGui::Text("CurrentMaxSpeed: %.2f", maxSpeed);
