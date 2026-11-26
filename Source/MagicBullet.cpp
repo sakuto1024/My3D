@@ -3,13 +3,13 @@
 #include <assert.h>
 
 
-MagicBullet::MagicBullet(VECTOR3 pos, VECTOR3 rot, VECTOR3 vel, float r, float lt)
+MagicBullet::MagicBullet(VECTOR3 pos, VECTOR3 dir, const MagicBulletParam& param, Enemy* tgt)
 {
 	position = pos;
-	speed = vel;
-	rotation = rot;
-	radius = r;
-	lifeTime = lt;
+	direction = dir.Normalize();
+	parameter = param;
+	target = tgt;
+	lifeTime = param.lifeTime;
 }
 
 MagicBullet::~MagicBullet()
@@ -20,7 +20,7 @@ void MagicBullet::Update()
 {
 	float dt = Time::DeltaTime();
 
-	velocity = speed * MGetRotX(rotation.x) * MGetRotY(rotation.y);
+	velocity = direction * parameter.speed;
 
 	position += velocity * dt;
 
@@ -35,9 +35,9 @@ void MagicBullet::Update()
 	auto enemies = FindGameObjects<Enemy>();
 	for (auto e : enemies)
 	{
-		if (e->CheckBulletHitCharacter(position, radius))
+		if (e->CheckBulletHitCharacter(position, parameter.radius))
 		{
-			e->OnDamage(1.5f);
+			e->OnDamage(parameter.damage);
 			DestroyMe();
 			return;  //for文から抜ける
 		}
@@ -46,5 +46,15 @@ void MagicBullet::Update()
 
 void MagicBullet::Draw()
 {
-	DrawSphere3D(position, radius, 10, GetColor(0, 255, 255), GetColor(0, 255, 255), TRUE);
+	DrawSphere3D(position, parameter.radius, 10, GetColor(0, 255, 255), GetColor(0, 255, 255), TRUE);
+}
+
+void MagicBullet::UpdateHoming(float deltaTime)
+{
+	if (target == nullptr || parameter.homingTurnSpeed == 0.0f)
+		return;
+
+	VECTOR3 targetDir = target->GetPosition() - position;
+	
+
 }

@@ -20,6 +20,15 @@ namespace
 	const float AIR_CONTROL_ACCELERATION = 300.0f;
 
 	const float G = 1500.55f;
+
+	const MagicBulletParam NORMAL_MAGIC
+	{
+		3000.0f,
+		10.0f,
+		1.0f,
+		1.5f,
+		90.0f
+	};
 }
 
 Broom::Broom(VECTOR3 pos)
@@ -82,7 +91,6 @@ void Broom::Update()
 	
 	position += velocity * deltaTime;
 
-	Enemy* enemy = nullptr;
 	auto enemies = FindGameObjects<Enemy>();
 	bool found = false;
 
@@ -103,7 +111,7 @@ void Broom::Update()
 	Pad* pad = FindGameObject<Pad>();
 	if (pad->PushTrigger(Pad::ATTACK))
 	{
-		new MagicBullet(VECTOR3(position.x, position.y + 100.0f, position.z), rotation, VECTOR3(0, 0, 3000), 10, 1);
+		new MagicBullet(VECTOR3(position.x, position.y + 100.0f, position.z), Forward(), NORMAL_MAGIC, lockOnTarget);
 	}
 	
 	if (pad->PushTrigger(Pad::LOCK_ON))
