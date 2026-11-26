@@ -20,6 +20,8 @@ void MagicBullet::Update()
 {
 	float dt = Time::DeltaTime();
 
+	UpdateHoming(dt);
+
 	velocity = direction * parameter.speed;
 
 	position += velocity * dt;
@@ -55,6 +57,18 @@ void MagicBullet::UpdateHoming(float deltaTime)
 		return;
 
 	VECTOR3 targetDir = target->GetPosition() - position;
+	float dotProduct = direction.Dot(targetDir.Normalize());
+	float angle = acosf(dotProduct);
+	float maxAngle = parameter.homingTurnSpeed * DegToRad * deltaTime;
+	VECTOR3 crossProduct = direction.Cross(targetDir.Normalize());
+
+	if (angle > maxAngle)
+	{
+		angle = maxAngle;
+	}
+
 	
+
+
 
 }
