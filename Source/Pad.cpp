@@ -43,11 +43,11 @@ void Pad::Update()
 	}
 	if (CheckHitKey(KEY_INPUT_UP))
 	{
-		inputState.ThumbRY = 32767;
+		inputState.ThumbRY = -32767;
 	}
 	if (CheckHitKey(KEY_INPUT_DOWN))
 	{
-		inputState.ThumbRY = -32767;
+		inputState.ThumbRY = 32767;
 	}
 
 	if (CheckHitKey(KEY_INPUT_E))

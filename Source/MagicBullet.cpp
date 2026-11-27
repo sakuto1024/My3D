@@ -1,6 +1,8 @@
 #include "MagicBullet.h"
 #include "Enemy.h"
 #include <assert.h>
+#include <algorithm>
+#include "../ImGui/imgui.h"
 
 
 MagicBullet::MagicBullet(VECTOR3 pos, VECTOR3 dir, const MagicBulletParam& param, Enemy* tgt)
@@ -56,15 +58,83 @@ void MagicBullet::UpdateHoming(float deltaTime)
 	if (target == nullptr || parameter.homingTurnSpeed == 0.0f)
 		return;
 
-	VECTOR3 targetDir = target->GetPosition() - position;
-	float dotProduct = direction.Dot(targetDir.Normalize());
-	float angle = acosf(dotProduct);
-	float maxAngle = parameter.homingTurnSpeed * DegToRad * deltaTime;
-	VECTOR3 crossProduct = direction.Cross(targetDir.Normalize());
+	auto enemies = FindGameObjects<Enemy>();
+	bool found = false;
 
-	if (angle > maxAngle)
+	for (Enemy* en : enemies)
 	{
-		angle = maxAngle;
+		if (target == en && en->IsAlive())
+		{
+			found = true;
+			break;
+		}
+	}
+
+	if (!found)
+	{
+		target = nullptr;
+		return;
+	}
+
+	VECTOR3 targetDir = target->GetPosition() - position;
+	if (targetDir.Size() < 0.0001f)
+		return;
+	targetDir= targetDir.Normalize();
+
+	//float dotProduct = direction.Dot(targetDir);
+	float dotProduct = VDot(direction, targetDir);
+	dotProduct = std::clamp(dotProduct, -1.0f, 1.0f);
+	float angle = acosf(dotProduct);	//内積から角度を算出
+	float maxAngle = parameter.homingTurnSpeed * DegToRad * deltaTime;
+
+	//VECTOR3 crossProduct = direction.Cross(targetDir);
+	VECTOR3 crossProduct = VCross(direction, targetDir);
+
+
+	if (angle <= maxAngle)
+	{
+		direction = targetDir;
+		return;
+	}
+	else
+	{
+		if (crossProduct.Size() < 0.0001f)
+		{
+			VECTOR3 reference = VECTOR3(0, 1, 0);
+
+			if (fabsf(direction.y) > 0.9f)
+			{
+				reference = VECTOR3(1, 0, 0);
+			}
+
+			crossProduct = direction.Cross(reference);
+		}
+
+		VECTOR3 axis = crossProduct.Normalize();
+
+		// 回転前の角度
+		float beforeAngle = angle;
+		
+		MATRIX mat = MGetRotAxis(axis, maxAngle);
+
+		direction = VTransformSR(direction, mat);
+		direction = direction.Normalize();
+
+	/*	direction = direction * MGetRotAxis(axis, maxAngle);
+		direction = direction.Normalize();*/
+
+		// 回転後の角度
+		float afterDot = direction.Dot(targetDir);
+		//float afterDot = VDot(direction, targetDir);
+		afterDot = std::clamp(afterDot, -1.0f, 1.0f);
+		float afterAngle = acosf(afterDot);
+
+		ImGui::Begin("HomingDebug");
+		ImGui::Text("Before: %.3f", beforeAngle / DegToRad);
+		ImGui::Text("After : %.3f", afterAngle / DegToRad);
+		ImGui::Text("Max   : %.3f", maxAngle / DegToRad);
+		ImGui::End();
+		
 	}
 
 	

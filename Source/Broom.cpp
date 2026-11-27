@@ -23,11 +23,11 @@ namespace
 
 	const MagicBulletParam NORMAL_MAGIC
 	{
-		3000.0f,
-		10.0f,
-		1.0f,
-		1.5f,
-		90.0f
+		3000.0f,	//速度
+		20.0f,		//半径
+		10.0f,		//生存時間
+		1.5f,		//攻撃力
+		150.0f		//最大旋回速度
 	};
 }
 

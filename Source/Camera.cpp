@@ -43,7 +43,7 @@ void Camera::Update()
 	float lx = pad->LStickX();
 	float ly = pad->LStickY();
 	float rx = pad->RStickX();
-	float ry = pad->RStickY();
+	float ry = -pad->RStickY();
 
 	float t = 1.0f - powf(0.9f, deltaTime * 60.0f);
 
