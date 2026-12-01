@@ -182,10 +182,11 @@ void Broom::Draw()
 {
 	Object3D::Draw();
 
-	VECTOR3 pos = hitSphereP->position + position;
+	/*VECTOR3 pos = hitSphereP->position + position;
 	float r = hitSphereP->radius;
 
-	DrawSphere3D(pos, r, 10, GetColor(255, 0, 0), GetColor(255, 0, 0), FALSE);
+	DrawSphere3D(pos, r, 10, GetColor(255, 0, 0), GetColor(255, 0, 0), FALSE);*/
+	DrawLockOnMarker();
 }
 
 void Broom::UpdateGround(float deltaTime)
@@ -569,4 +570,14 @@ void Broom::OnDamage(float dmg)
 	{
 		DestroyMe();
 	}
+}
+
+void Broom::DrawLockOnMarker()
+{
+	if (lockOnTarget == nullptr)
+		return;
+
+	VECTOR3 markerPos = ConvWorldPosToScreenPos(lockOnTarget->GetPosition());
+
+	DrawCircle(markerPos.x, markerPos.y, markerPos.z * 10.0f, GetColor(252, 200, 0), TRUE);
 }

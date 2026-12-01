@@ -42,6 +42,8 @@ public:
 	bool CheckHitEnemyBullet(VECTOR3 bPos, float radius);
 	void OnDamage(float dmg);
 
+	void DrawLockOnMarker();
+
 private:
 	//速度ベクトル
 	VECTOR3 velocity;
