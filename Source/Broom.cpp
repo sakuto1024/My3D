@@ -579,5 +579,5 @@ void Broom::DrawLockOnMarker()
 
 	VECTOR3 markerPos = ConvWorldPosToScreenPos(lockOnTarget->GetPosition());
 
-	DrawCircle(markerPos.x, markerPos.y, markerPos.z * 10.0f, GetColor(252, 200, 0), TRUE);
+	DrawCircle(markerPos.x, markerPos.y, 10.0f, GetColor(252, 200, 0), TRUE);
 }

@@ -43,6 +43,7 @@ public:
 	void OnDamage(float dmg);
 
 	void DrawLockOnMarker();
+	Enemy* GetLockOnTarget() const { return lockOnTarget; }
 
 private:
 	//速度ベクトル
