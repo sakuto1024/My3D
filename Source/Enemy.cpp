@@ -4,6 +4,14 @@
 #include "Broom.h"
 #include "EnemyBullet.h"
 
+namespace
+{
+    const float MOVE_SPEED = 1000.0f;
+    const float MIN_DISTANCE = 1500.0f;
+    const float MAX_DISTANCE = 3000.0f;
+    const float SEARCH_RANGE = 5000.0f;
+}
+
 Enemy::Enemy(VECTOR3 pos, float rotY)
 {
 	hModel = MV1LoadModel("data/models/Character/Enemy/EnemyDark.mv1");
@@ -22,6 +30,8 @@ Enemy::Enemy(VECTOR3 pos, float rotY)
     attackState = AttackState::WAIT;
     stateTimer = 0.0f;
 
+    moveState = MoveState::STOP;
+
     isAlive = true;
 }
 
@@ -33,6 +43,8 @@ Enemy::~Enemy()
 void Enemy::Update()
 {
     float deltaTime = Time::DeltaTime();
+
+    UpdateMovement(deltaTime);
 
     switch (attackState)
     {
@@ -262,6 +274,83 @@ void Enemy::UpdateAimToPlayer(float deltaTime)
     {
         rotation.x -= turnSpeed * deltaTime;
     }
+}
+
+void Enemy::UpdateMovement(float deltaTime)
+{
+    Broom* broom = FindGameObject<Broom>();
+
+    if (broom == nullptr)
+    {
+        moveState = MoveState::STOP;
+        velocity = VECTOR3(0, 0, 0);
+        return;
+    }
+
+    VECTOR3 toPlayer = broom->GetPosition() - position;
+    float distance = toPlayer.Size();
+
+
+    if (distance > SEARCH_RANGE)
+    {
+        moveState = MoveState::STOP;
+        velocity = VECTOR3(0.0f, 0.0f, 0.0f);
+        return;
+    }
+
+    switch (moveState)
+    {
+    case MoveState::APPROACH:
+        toPlayer = toPlayer.Normalize();
+        velocity = toPlayer * MOVE_SPEED;
+
+        if (distance < MAX_DISTANCE)
+        {
+            moveState = MoveState::STRAFE;
+            return;
+        }
+
+   
+        break;
+
+    case MoveState::RETREAT:
+        toPlayer = toPlayer.Normalize();
+        velocity = -toPlayer * MOVE_SPEED;
+
+        if (distance > MIN_DISTANCE)
+        {
+            moveState = MoveState::STRAFE;
+            return;
+        }
+        break;
+
+    case MoveState::STRAFE:
+        
+        velocity = VECTOR3(0.0f, 0.0f, 0.0f);
+
+        if (distance > MAX_DISTANCE)
+        {
+            moveState = MoveState::APPROACH;
+            return;
+        }
+
+        if (distance < MIN_DISTANCE)
+        {
+            moveState = MoveState::RETREAT;
+            return;
+        }
+        break;
+
+    case MoveState::STOP:
+        if (distance < SEARCH_RANGE)
+        {
+            moveState = MoveState::APPROACH;
+            return;
+        }
+        break;
+    }
+
+    position += velocity * deltaTime;
 }
 
 //// カプセル（キャラクター）と球（弾）の当たり判定

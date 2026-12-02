@@ -52,6 +52,19 @@ private:
 	AttackState attackState;
 	float stateTimer;
 
+	enum class MoveState
+	{
+		APPROACH,
+		RETREAT,
+		STRAFE,
+		STOP
+	};
+
+	MoveState moveState;
+	VECTOR3 velocity;
+
+	void UpdateMovement(float deltaTime);
+
 	float health;
 	bool isAlive;
 };
