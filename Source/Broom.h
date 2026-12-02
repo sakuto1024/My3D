@@ -42,7 +42,7 @@ public:
 	bool CheckHitEnemyBullet(VECTOR3 bPos, float radius);
 	void OnDamage(float dmg);
 
-	void DrawLockOnMarker();
+	
 	Enemy* GetLockOnTarget() const { return lockOnTarget; }
 
 private:

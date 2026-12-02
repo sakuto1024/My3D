@@ -5,6 +5,7 @@
 #include "Goblin.h"
 #include "Camera.h"
 #include "Light.h"
+#include "GameUI.h"
 
 PlayScene::PlayScene()
 {
@@ -16,6 +17,8 @@ PlayScene::PlayScene()
 	new Stage();
 	new Camera();
 	new Light();
+
+	new GameUI();
 }
 
 

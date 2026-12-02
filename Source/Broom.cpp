@@ -4,10 +4,12 @@
 #include "Stage.h"
 #include "MagicBullet.h"
 #include "Enemy.h"
+#include "Screen.h"
+#include "../ImGui/imgui.h"
 #include <assert.h>
 #include <algorithm>
-#include "../ImGui/imgui.h"
 #include <cmath>
+#include <limits>
 
 namespace
 {
@@ -21,13 +23,15 @@ namespace
 
 	const float G = 1500.55f;
 
+	const float LOCK_ON_RANGE = 5000.0f;
+
 	const MagicBulletParam NORMAL_MAGIC
 	{
 		3000.0f,	//速度
 		20.0f,		//半径
 		10.0f,		//生存時間
 		1.5f,		//攻撃力
-		150.0f		//最大旋回速度
+		60.0f		//最大旋回速度
 	};
 }
 
@@ -101,6 +105,16 @@ void Broom::Update()
 			found = true;
 			break;
 		}
+
+		if (lockOnTarget == en && en->IsAlive())
+		{
+			if (VSize(en->GetPosition() - position) <= LOCK_ON_RANGE)
+			{
+				found = true;
+			}
+
+			break;
+		}
 	}
 
 	if (!found)
@@ -122,31 +136,45 @@ void Broom::Update()
 		}
 		else
 		{
-			Enemy* nearestEnemy = nullptr;
-			float minDistance = 999999.0f;
+			Enemy* bestTarget = nullptr;
+			float minScreenDistance = 9999999.9f;
 
 			//std::list<Character*> objs = FindGameObjects<Character>();
 
 			auto enemies = FindGameObjects<Enemy>();
 			for (Enemy* en : enemies)
 			{
+				if (!en->IsAlive())
+					continue;
 
 				VECTOR3 enCenter = en->GetPosition();
 				VECTOR3 myCenter = position;
 
-				float currentDistance = VSize(enCenter - myCenter);
+				float worldDistance = VSize(enCenter - myCenter);
+				if (worldDistance > LOCK_ON_RANGE)
+					continue;
 
-				if (currentDistance < minDistance)
+				if (CheckCameraViewClip(enCenter))
+					continue;
+
+				VECTOR3 screenPos = ConvWorldPosToScreenPos(enCenter);
+				VECTOR3 screenCenter = VECTOR3(Screen::WIDTH / 2.0f, Screen::HEIGHT / 2.0f, 0.0f);
+
+				float dx = screenCenter.x - screenPos.x;
+				float dy = screenCenter.y - screenPos.y;
+				float screenDistance = dx * dx + dy * dy;
+
+				if (screenDistance < minScreenDistance)
 				{
-					minDistance = currentDistance;
-					nearestEnemy = en;
+					minScreenDistance = screenDistance;
+					bestTarget = en;
 				}
 			}
 
 
-			if (nearestEnemy != nullptr)
+			if (bestTarget != nullptr)
 			{
-				lockOnTarget = nearestEnemy;
+				lockOnTarget = bestTarget;
 			}
 		}
 	}
@@ -186,7 +214,6 @@ void Broom::Draw()
 	float r = hitSphereP->radius;
 
 	DrawSphere3D(pos, r, 10, GetColor(255, 0, 0), GetColor(255, 0, 0), FALSE);*/
-	DrawLockOnMarker();
 }
 
 void Broom::UpdateGround(float deltaTime)
@@ -572,12 +599,3 @@ void Broom::OnDamage(float dmg)
 	}
 }
 
-void Broom::DrawLockOnMarker()
-{
-	if (lockOnTarget == nullptr)
-		return;
-
-	VECTOR3 markerPos = ConvWorldPosToScreenPos(lockOnTarget->GetPosition());
-
-	DrawCircle(markerPos.x, markerPos.y, 10.0f, GetColor(252, 200, 0), TRUE);
-}
