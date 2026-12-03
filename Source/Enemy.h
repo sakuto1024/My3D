@@ -62,6 +62,8 @@ private:
 
 	MoveState moveState;
 	VECTOR3 velocity;
+	float strafeTimer;
+	int strafeDir;
 
 	void UpdateMovement(float deltaTime);
 
