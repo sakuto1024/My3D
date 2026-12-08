@@ -86,6 +86,17 @@ void Enemy::Update()
     pushVec = stage->CollideSphere(position + collideSphereE->position, collideSphereE->radius);
     position += pushVec;
 
+    VECTOR3 hitPos;
+    VECTOR3 nextPos = position + velocity * deltaTime;
+    if (velocity.y < 0.0f)
+    {
+        //スイープ判定
+        if (stage->CollideRay(position + VECTOR3(0, 120, 0), nextPos + VECTOR3(0, -0.1, 0), &hitPos)) {
+            position = hitPos;
+            return;
+        }
+    }
+
     switch (attackState)
     {
     case AttackState::WAIT:
