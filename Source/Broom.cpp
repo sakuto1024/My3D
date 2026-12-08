@@ -102,12 +102,6 @@ void Broom::Update()
 	{
 		if (lockOnTarget == en && en->IsAlive())
 		{
-			found = true;
-			break;
-		}
-
-		if (lockOnTarget == en && en->IsAlive())
-		{
 			if (VSize(en->GetPosition() - position) <= LOCK_ON_RANGE)
 			{
 				found = true;
