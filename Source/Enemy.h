@@ -16,6 +16,18 @@ public:
 	}
 };
 
+class CollideSphereE
+{
+public:
+	VECTOR3 position;
+	float radius;
+	CollideSphereE(VECTOR3 pos, float r)
+	{
+		position = pos;
+		radius = r;
+	}
+};
+
 class Enemy : public Object3D
 {
 public:
@@ -40,6 +52,7 @@ public:
 
 private:
 	CapsuleE* capsule;
+	CollideSphereE* collideSphereE;
 	VECTOR3 spawnPoint;
 
 	enum class AttackState

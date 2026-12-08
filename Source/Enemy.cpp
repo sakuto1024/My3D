@@ -3,6 +3,7 @@
 #include "../ImGui/imgui.h"
 #include "Broom.h"
 #include "EnemyBullet.h"
+#include "Stage.h"
 
 namespace
 {
@@ -28,6 +29,7 @@ Enemy::Enemy(VECTOR3 pos, float rotY)
     scale *= 30;
 
 	capsule = new CapsuleE(VECTOR3(0, 120, 0), VECTOR3(0, 0, 0), 50);
+    collideSphereE = new CollideSphereE(VECTOR3(0.0f, 0.0f, 0.0f), 90.0f);
 	health = 3.0f;
 
     attackState = AttackState::WAIT;
@@ -45,6 +47,7 @@ Enemy::Enemy(VECTOR3 pos, float rotY)
 Enemy::~Enemy()
 {
 	delete capsule;
+    delete collideSphereE;
 }
 
 void Enemy::Update()
@@ -75,6 +78,13 @@ void Enemy::Update()
     }
 
     UpdateMovement(deltaTime);
+
+    Stage* stage = FindGameObject<Stage>();
+    VECTOR3 pushVec = stage->CollideSphere(position + collideSphereE->position, collideSphereE->radius);
+    position += pushVec;
+    //もう一回やる
+    pushVec = stage->CollideSphere(position + collideSphereE->position, collideSphereE->radius);
+    position += pushVec;
 
     switch (attackState)
     {
