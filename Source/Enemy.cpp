@@ -32,6 +32,7 @@ Enemy::Enemy(VECTOR3 pos, float rotY)
 
     attackState = AttackState::WAIT;
     stateTimer = 0.0f;
+    changeStrafeDirTime = 3.0f;
 
     velocity = VECTOR3(0, 0, 0);
     moveState = MoveState::STOP;
@@ -49,6 +50,29 @@ Enemy::~Enemy()
 void Enemy::Update()
 {
     float deltaTime = Time::DeltaTime();
+
+    Broom* broom = FindGameObject<Broom>();
+
+    if (broom == nullptr)
+    {
+        moveState = MoveState::STOP;
+        attackState = AttackState::WAIT;
+        stateTimer = 0.0f;
+        velocity = VECTOR3(0.0f, 0.0f, 0.0f);
+        return;
+    }
+
+    VECTOR3 toPlayer = broom->GetPosition() - position;
+    float distance = toPlayer.Size();;
+
+    if (distance > SEARCH_RANGE)
+    {
+        moveState = MoveState::STOP;
+        attackState = AttackState::WAIT;
+        stateTimer = 0.0f;
+        velocity = VECTOR3(0.0f, 0.0f, 0.0f);
+        return;
+    }
 
     UpdateMovement(deltaTime);
 
@@ -246,26 +270,18 @@ void Enemy::UpdateAimToPlayer(float deltaTime)
 
 void Enemy::UpdateMovement(float deltaTime)
 {
-    Broom* broom = FindGameObject<Broom>();
-
-    if (broom == nullptr)
+    if (attackState != AttackState::WAIT)
     {
-        moveState = MoveState::STOP;
         velocity = VECTOR3(0, 0, 0);
         return;
     }
+
+    Broom* broom = FindGameObject<Broom>();
 
     VECTOR3 toPlayer = broom->GetPosition() - position;
     float distance = toPlayer.Size();
     VECTOR3 up = VECTOR3(0, 1, 0);
     VECTOR3 cross = VECTOR3(0, 0, 0);
-
-    if (distance > SEARCH_RANGE)
-    {
-        moveState = MoveState::STOP;
-        velocity = VECTOR3(0.0f, 0.0f, 0.0f);
-        return;
-    }
 
     switch (moveState)
     {
@@ -276,6 +292,7 @@ void Enemy::UpdateMovement(float deltaTime)
         if (distance < APPROACH_END_DISTANCE)
         {
             strafeTimer = 0.0f;
+            changeStrafeDirTime = GetRand(3) + 4;
             moveState = MoveState::STRAFE;
             return;
         }
@@ -289,6 +306,7 @@ void Enemy::UpdateMovement(float deltaTime)
 
         if (distance > RETREAT_END_DISTANCE)
         {
+            changeStrafeDirTime = GetRand(3) + 3;
             strafeTimer = 0.0f;
             moveState = MoveState::STRAFE;
             return;
@@ -301,9 +319,10 @@ void Enemy::UpdateMovement(float deltaTime)
         //プレイヤーへの方向ベクトルとY方向への垂直ベクトルの外積を求めて、横方向への垂直ベクトルを取得  
         cross = VCross(up, toPlayer);
 
-        if (strafeTimer >= 3.0f)
+        if (strafeTimer >= changeStrafeDirTime)
         {
             strafeDir = -strafeDir;
+            changeStrafeDirTime = GetRand(3) + 3;
             strafeTimer = 0.0f;
         }
 

@@ -64,6 +64,7 @@ private:
 	VECTOR3 velocity;
 	float strafeTimer;
 	int strafeDir;
+	int changeStrafeDirTime;
 
 	void UpdateMovement(float deltaTime);
 
