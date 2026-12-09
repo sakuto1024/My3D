@@ -7,8 +7,11 @@
 class PlayScene : public SceneBase
 {
 public:
-	PlayScene();
-	~PlayScene();
-	void Update() override;
-	void Draw() override;
+    PlayScene();
+    ~PlayScene();
+    void Update() override;
+    void Draw() override;
+
+private:
+    bool isGameOver;
 };

@@ -6,21 +6,18 @@
 #include "Camera.h"
 #include "Light.h"
 #include "GameUI.h"
+#include "Broom.h"
+#include "Screen.h"
 
 PlayScene::PlayScene()
 {
-	//new Player(VECTOR3(0, 0, 0), 0);
-	//new Golem(VECTOR3(-200, 100, 100), 180 * DegToRad);
-	//new Goblin(VECTOR3(100, 100, 100), 180 * DegToRad);
-	//new Goblin(VECTOR3(300, 100, 100), 180 * DegToRad);
+    isGameOver = false;
 
-	new Stage();
-	new Camera();
-	new Light();
-
-	new GameUI();
+    new Stage();
+    new Camera();
+    new Light();
+    new GameUI();
 }
-
 
 PlayScene::~PlayScene()
 {
@@ -28,13 +25,68 @@ PlayScene::~PlayScene()
 
 void PlayScene::Update()
 {
-	if (Input::IsKeyOnTrig(KEY_INPUT_T)) {
-		SceneManager::ChangeScene("TITLE");
-	}
+    // タイトルへ戻る
+    if (Input::IsKeyOnTrig(KEY_INPUT_T))
+    {
+        SceneManager::ChangeScene("TITLE");
+        return;
+    }
+
+    // ゲームオーバー判定
+    Broom* broom = FindGameObject<Broom>();
+
+    if (broom != nullptr && broom->IsDeathAnimationFinished())
+    {
+        isGameOver = true;
+    }
+
+    // ゲームオーバー時のリトライ処理
+    if (isGameOver)
+    {
+        if (Input::IsKeyOnTrig(KEY_INPUT_R))
+        {
+            SceneManager::ChangeScene("PLAY");
+            return;
+        }
+    }
 }
 
 void PlayScene::Draw()
 {
-	DrawString(0, 0, "PLAY SCENE", COL_WHITE);
-	DrawString(100, 400, "Push [T]Key To Title", COL_WHITE);
+    SetFontSize(20);
+    DrawString(0, 0, "PLAY SCENE", COL_WHITE);
+    DrawString(100, 400, "Push [T]Key To Title", COL_WHITE);
+
+    if (isGameOver)
+    {
+        // GAME OVERの表示
+        SetFontSize(60);
+
+        const char message[] = "GAME OVER";
+        int width = GetDrawStringWidth(message, sizeof(message) - 1);
+
+        DrawString(
+            (Screen::WIDTH - width) / 2,
+            (Screen::HEIGHT - 60) / 2,
+            message,
+            COL_RED
+        );
+
+        // リトライ操作の説明
+        SetFontSize(24);
+
+        const char retryMessage[] = "Press [R] to Retry";
+        int retryWidth = GetDrawStringWidth(
+            retryMessage, sizeof(retryMessage) - 1
+        );
+
+        DrawString(
+            (Screen::WIDTH - retryWidth) / 2,
+            Screen::HEIGHT / 2 + 60,
+            retryMessage,
+            COL_WHITE
+        );
+
+        SetFontSize(20);
+    }
 }

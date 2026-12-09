@@ -55,6 +55,7 @@ Broom::Broom(VECTOR3 pos)
 
 	hitSphereP = new HitSphereP(VECTOR3(0.0f, 120.0f, 0.0f), 50.0f);
 	health = 100.0f;
+	isAlive = true;
 
 	lockOnTarget = nullptr;
 }
@@ -76,7 +77,13 @@ void Broom::Update()
 	pushVec = stage->CollideSphere(position + VECTOR3(0, 120, 0), 50);
 	position += pushVec;
 
-	
+	if (!isAlive)
+	{
+		UpdateDead(deltaTime);
+		Camera* cam = FindGameObject<Camera>();
+		cam->SetPlayerPosition(position);
+		return;
+	}
 
 	switch (moveState)
 	{
@@ -525,6 +532,40 @@ void Broom::UpdateBoostFlight(float deltaTime)
 	}
 }
 
+void Broom::UpdateDead(float deltaTime)
+{
+	if (moveState == MoveState::GROUND)
+		return;
+
+	Stage* stage = FindGameObject<Stage>();
+	VECTOR3 hitPos;
+
+	//float decay = powf(0.999f, deltaTime * 60.0f);
+
+	velocity.y -= G * deltaTime;
+
+	/*velocity.x = velocity.x * decay;
+	velocity.z = velocity.z * decay;*/
+
+	float t = 1.0f - powf(0.9f, deltaTime * 60.0f);
+	rotation.x += (0.0f - rotation.x) * t;
+
+	VECTOR3 nextPos = position + velocity * deltaTime;
+	if (velocity.y < 0.0f)
+	{
+		//スイープ判定
+		if (stage->CollideRay(position + VECTOR3(0, 120, 0), nextPos + VECTOR3(0, -0.1, 0), &hitPos)) {
+			position = hitPos;
+			velocity = VECTOR3(0.0f, 0.0f, 0.0f);
+			rotation.x = 0.0f;
+			moveState = MoveState::GROUND;
+			return;
+		}
+	}
+
+	position += velocity * deltaTime;
+}
+
 float Broom::GetCurrentMaxSpeed()
 {
 	switch (flightState)
@@ -585,11 +626,29 @@ bool Broom::CheckHitEnemyBullet(VECTOR3 bPos, float radius)
 
 void Broom::OnDamage(float dmg)
 {
+	if (!isAlive)
+		return;
+
 	health -= dmg;
 
 	if (health <= 0.0f)
-	{
-		DestroyMe();
-	}
+		Dead();
+}
+
+void Broom::Dead()
+{
+	health = 0.0f;
+	isAlive = false;
+	velocity = VECTOR3(0, 0, 0);
+	lockOnTarget = nullptr;
+	flightState = FlightState::NORMAL;
+}
+
+bool Broom::IsDeathAnimationFinished()
+{
+	if (!isAlive && moveState == MoveState::GROUND)
+		return true;
+
+	return false;
 }
 

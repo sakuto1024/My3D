@@ -56,7 +56,7 @@ void Enemy::Update()
 
     Broom* broom = FindGameObject<Broom>();
 
-    if (broom == nullptr)
+    if (broom == nullptr || !broom->IsAlive())
     {
         moveState = MoveState::STOP;
         attackState = AttackState::WAIT;

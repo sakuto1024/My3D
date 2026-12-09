@@ -32,6 +32,8 @@ public:
 	void UpdateNormalFlight(float deltaTime);
 	void UpdateBoostFlight(float deltaTime);
 
+	void UpdateDead(float deltaTime);
+
 	float GetCurrentMaxSpeed();
 
 	bool isBoosted();
@@ -41,8 +43,10 @@ public:
 
 	bool CheckHitEnemyBullet(VECTOR3 bPos, float radius);
 	void OnDamage(float dmg);
+	void Dead();
+	bool IsAlive() { return isAlive; }
+	bool IsDeathAnimationFinished();
 
-	
 	Enemy* GetLockOnTarget() const { return lockOnTarget; }
 
 private:
@@ -74,6 +78,7 @@ private:
 
 	HitSphereP* hitSphereP;
 
+	bool isAlive;
 	float health;
 
 	Enemy* lockOnTarget;

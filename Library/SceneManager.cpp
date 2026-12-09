@@ -5,85 +5,103 @@
 
 namespace
 {
-	std::string* m_currentName; // 現在のシーンの名称
-	std::string* m_nextName;    // 次のシーンの名称
-	SceneBase* m_currentScene; // 今のシーンのインスタンスを保持
-	SceneFactory* m_factory;   // シーン切り替え用のFactoryのポインター
-	bool m_exitRequest;
+    std::string* m_currentName;
+    std::string* m_nextName;
+    SceneBase* m_currentScene;
+    SceneFactory* m_factory;
+
+    bool m_exitRequest;
+    bool m_sceneChangeRequest;
 };
 
 void SceneManager::Init()
 {
-	m_currentName = new std::string;
-	m_nextName = new std::string;
-	*m_nextName = "";
-	*m_currentName = "";
+    m_currentName = new std::string;
+    m_nextName = new std::string;
+    *m_nextName = "";
+    *m_currentName = "";
 
-	m_factory = new SceneFactory();
-	// 最初に動くシーンを、SceneFactoryに作ってもらう
-	m_currentScene = m_factory->CreateFirst();
-	m_exitRequest = false;
+    m_exitRequest = false;
+    m_sceneChangeRequest = false;
+
+    m_factory = new SceneFactory();
+    m_currentScene = m_factory->CreateFirst();
 }
 
 void SceneManager::Update()
 {
-	if (*m_nextName != *m_currentName)
-	{ // シーン切り替えの指定があったので
-		if (m_currentScene != nullptr)
-		{ // 今までのシーンを解放
-			delete m_currentScene;
-			m_currentScene = nullptr;
-			ObjectManager::DeleteAllGameObject();
-		}
-		m_currentScene = m_factory->Create(*m_nextName); // 次のシーンを作成
-		*m_currentName = *m_nextName;
-	}
-	if (m_currentScene != nullptr)
-	{
-		m_currentScene->Update();
-	}
+    // シーン切り替え要求がある場合
+    if (m_sceneChangeRequest)
+    {
+        // 遷移先の名前を保存
+        std::string nextName = *m_nextName;
+
+        // 切り替え要求をリセット
+        m_sceneChangeRequest = false;
+
+        // 現在のシーンを削除
+        if (m_currentScene != nullptr)
+        {
+            delete m_currentScene;
+            m_currentScene = nullptr;
+
+            ObjectManager::DeleteAllGameObject();
+        }
+
+        // 新しいシーンを作成
+        m_currentScene = m_factory->Create(nextName);
+        *m_currentName = nextName;
+    }
+
+    if (m_currentScene != nullptr)
+    {
+        m_currentScene->Update();
+    }
 }
 
 void SceneManager::Draw()
 {
-	if (m_currentScene != nullptr)
-	{
-		m_currentScene->Draw();
-	}
+    if (m_currentScene != nullptr)
+    {
+        m_currentScene->Draw();
+    }
 }
 
 void SceneManager::Release()
 {
-	if (m_currentScene != nullptr)
-	{
-		delete m_currentScene;
-		m_currentScene = nullptr;
-	}
-	if (m_factory != nullptr)
-	{
-		delete m_factory;
-		m_factory = nullptr;
-	}
-	delete m_currentName;
-	delete m_nextName;
+    if (m_currentScene != nullptr)
+    {
+        delete m_currentScene;
+        m_currentScene = nullptr;
+    }
+
+    if (m_factory != nullptr)
+    {
+        delete m_factory;
+        m_factory = nullptr;
+    }
+
+    delete m_currentName;
+    delete m_nextName;
 }
 
 void SceneManager::ChangeScene(const std::string& sceneName)
 {
-	*m_nextName = sceneName;
+    *m_nextName = sceneName;
+    m_sceneChangeRequest = true;
 }
 
 SceneBase* SceneManager::CurrentScene()
 {
-	return m_currentScene;
+    return m_currentScene;
 }
 
 void SceneManager::Exit()
 {
-	m_exitRequest = true;
+    m_exitRequest = true;
 }
 
 bool SceneManager::IsExit()
 {
-	return m_exitRequest;
+    return m_exitRequest;
 }
