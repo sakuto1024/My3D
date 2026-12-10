@@ -10,12 +10,21 @@ namespace
 {
     const float MOVE_SPEED = 1000.0f;
     const float STRAFE_SPEED = 1000.0f;
+
+    const float WAIT_STATE_DURATION = 8.0f;
+    const float WINDUP_STATE_DURATION = 1.0f;
+    const float AIM_DURATION = 0.7f;
+    const float RECOVERY_STATE_DURATION = 1.0f;
+
     const float APPROACH_START_DISTANCE = 3500.0f;
     const float APPROACH_END_DISTANCE = 3000.0f;
     const float RETREAT_START_DISTANCE = 1500.0f;
     const float RETREAT_END_DISTANCE = 1800.0f;
+
     const float SEARCH_RANGE = 5000.0f;
+
     const float BULLET_DETECT_RANGE = 1000.0f;
+
     const float DODGE_SPEED = 2000.0f;
     const float DODGE_DURATION = 0.4f;
 }
@@ -86,7 +95,7 @@ void Enemy::Update()
 
     MagicBullet* playerBullet = FindThreateningBullet();
     VECTOR3 pBulletPos = VECTOR3(0, 0, 0);
-    if (playerBullet != nullptr && moveState != MoveState::DODGE)
+    if (playerBullet != nullptr && moveState != MoveState::DODGE && attackState == AttackState::WAIT)
     {
         pBulletPos = playerBullet->GetPosition();
         StartDodge(playerBullet);
@@ -118,23 +127,26 @@ void Enemy::Update()
         }
     }
 
-    switch (attackState)
+    if (moveState != MoveState::DODGE)
     {
-    case AttackState::WAIT:
-        UpdateWait(deltaTime);
-        break;
+        switch (attackState)
+        {
+        case AttackState::WAIT:
+            UpdateWait(deltaTime);
+            break;
 
-    case AttackState::WINDUP:
-        UpdateWindup(deltaTime);
-        break;
+        case AttackState::WINDUP:
+            UpdateWindup(deltaTime);
+            break;
 
-    case AttackState::ATTACKING:
-        UpdateAttacking(deltaTime);
-        break;
+        case AttackState::ATTACKING:
+            UpdateAttacking(deltaTime);
+            break;
 
-    case AttackState::RECOVERY:
-        UpdateRecovery(deltaTime);
-        break;
+        case AttackState::RECOVERY:
+            UpdateRecovery(deltaTime);
+            break;
+        }
     }
 
     ImGui::Begin("EnemyHealth");
@@ -223,7 +235,7 @@ void Enemy::OnDamage(float dmg)
 void Enemy::UpdateWait(float deltaTime)
 {
     stateTimer += deltaTime;
-    if (stateTimer >= 5.0f)
+    if (stateTimer >= WAIT_STATE_DURATION)
     {
         stateTimer = 0.0f;
         attackState = AttackState::WINDUP;
@@ -236,14 +248,14 @@ void Enemy::UpdateWait(float deltaTime)
 void Enemy::UpdateWindup(float deltaTime)
 {
     stateTimer += deltaTime;
-    if (stateTimer >= 1.0f)
+    if (stateTimer >= WINDUP_STATE_DURATION)
     {
         stateTimer = 0.0f;
         attackState = AttackState::ATTACKING;
         return;
     }
 
-    if (stateTimer <= 0.7f)
+    if (stateTimer <= AIM_DURATION)
     {
         UpdateAimToPlayer(deltaTime);
     }
@@ -259,7 +271,7 @@ void Enemy::UpdateAttacking(float deltaTime)
 void Enemy::UpdateRecovery(float deltaTime)
 {
     stateTimer += deltaTime;
-    if (stateTimer >= 1.0f)
+    if (stateTimer >= RECOVERY_STATE_DURATION)
     {
         stateTimer = 0.0f;
         attackState = AttackState::WAIT;
@@ -453,7 +465,7 @@ void Enemy::UpdateMovement(float deltaTime)
 
         velocity = dodgeDirection * DODGE_SPEED;
 
-        if (dodgeTimer > DODGE_DURATION)
+        if (dodgeTimer >= DODGE_DURATION)
         {
             moveState = MoveState::STOP;
         }
@@ -470,15 +482,7 @@ void Enemy::StartDodge(MagicBullet* bullet)
 
     if (cross.Size() < 0.0001f)
     {
-        VECTOR3 reference = VECTOR3(0, 1, 0);
-
-        if (fabsf(up.y) > 0.9f)
-        {
-            reference = VECTOR3(1, 0, 0);
-        }
-
-        //cross = up.Cross(reference);
-        cross = VCross(up, reference);
+        cross = VCross(VECTOR3(1, 0, 0), bullet->GetDirection());
     }
 
     int dodgeRandDir = GetRand(1);
