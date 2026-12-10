@@ -46,6 +46,7 @@ public:
 	void UpdateRecovery(float deltaTime);
 
 	void UpdateAimToPlayer(float deltaTime);
+	MagicBullet* FindThreateningBullet();
 
 	bool IsAlive() { return isAlive; }
 	void Dead() { isAlive = false; }
@@ -70,7 +71,8 @@ private:
 		APPROACH,
 		RETREAT,
 		STRAFE,
-		STOP
+		STOP,
+		DODGE
 	};
 
 	MoveState moveState;
@@ -79,7 +81,11 @@ private:
 	int strafeDir;
 	int changeStrafeDirTime;
 
+	VECTOR3 dodgeDirection;
+	float dodgeTimer;
+
 	void UpdateMovement(float deltaTime);
+	void StartDodge(MagicBullet* bullet);
 
 	float health;
 	bool isAlive;

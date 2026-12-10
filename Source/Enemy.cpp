@@ -4,6 +4,7 @@
 #include "Broom.h"
 #include "EnemyBullet.h"
 #include "Stage.h"
+#include "MagicBullet.h"
 
 namespace
 {
@@ -14,6 +15,9 @@ namespace
     const float RETREAT_START_DISTANCE = 1500.0f;
     const float RETREAT_END_DISTANCE = 1800.0f;
     const float SEARCH_RANGE = 5000.0f;
+    const float BULLET_DETECT_RANGE = 1000.0f;
+    const float DODGE_SPEED = 2000.0f;
+    const float DODGE_DURATION = 0.4f;
 }
 
 Enemy::Enemy(VECTOR3 pos, float rotY)
@@ -40,6 +44,9 @@ Enemy::Enemy(VECTOR3 pos, float rotY)
     moveState = MoveState::STOP;
     strafeTimer = 0.0f;
     strafeDir = 1;
+
+    dodgeDirection = VECTOR3(0, 0, 0);
+    dodgeTimer = 0.0f;
 
     isAlive = true;
 }
@@ -76,6 +83,20 @@ void Enemy::Update()
         velocity = VECTOR3(0.0f, 0.0f, 0.0f);
         return;
     }
+
+    MagicBullet* playerBullet = FindThreateningBullet();
+    VECTOR3 pBulletPos = VECTOR3(0, 0, 0);
+    if (playerBullet != nullptr && moveState != MoveState::DODGE)
+    {
+        pBulletPos = playerBullet->GetPosition();
+        StartDodge(playerBullet);
+    }
+    
+    ImGui::Begin("TureateningBullet");
+    ImGui::Text("position: X: %.2f, Y: %.2f, Z: %.2f",
+        pBulletPos.x, pBulletPos.y, pBulletPos.z);
+    ImGui::End();
+    
 
     UpdateMovement(deltaTime);
 
@@ -289,6 +310,44 @@ void Enemy::UpdateAimToPlayer(float deltaTime)
     }
 }
 
+MagicBullet* Enemy::FindThreateningBullet()
+{
+    auto playerBullets = FindGameObjects<MagicBullet>();
+
+    float nearestDist = 99999.0f;
+    MagicBullet* nearestBullet = nullptr;
+
+    for (MagicBullet* bl : playerBullets)
+    {
+        /*if (bl == nullptr)
+            continue;*/
+
+        //float distance = VSize(bl->GetPosition() - position);
+        VECTOR3 toEnemy = position - bl->GetPosition();
+        float distance = VSize(toEnemy);
+
+        if (distance > BULLET_DETECT_RANGE)
+            continue; 
+
+        if (distance < 0.0001f)
+            return bl;
+
+        toEnemy = toEnemy.Normalize();
+        float dotProduct = VDot(bl->GetDirection(), toEnemy);
+
+        if (dotProduct < 0.9)
+            continue;
+
+        if (nearestDist > distance)
+        {
+            nearestBullet = bl;
+            nearestDist = distance;
+        }
+    }
+
+    return nearestBullet;
+}
+
 void Enemy::UpdateMovement(float deltaTime)
 {
     if (attackState != AttackState::WAIT)
@@ -388,8 +447,52 @@ void Enemy::UpdateMovement(float deltaTime)
             return;
         }
         break;
+
+    case MoveState::DODGE:
+        dodgeTimer += deltaTime;
+
+        velocity = dodgeDirection * DODGE_SPEED;
+
+        if (dodgeTimer > DODGE_DURATION)
+        {
+            moveState = MoveState::STOP;
+        }
     }
 
     position += velocity * deltaTime;
+}
+
+void Enemy::StartDodge(MagicBullet* bullet)
+{
+    VECTOR3 up = VECTOR3(0, 1, 0);
+
+    VECTOR3 cross = VCross(up, bullet->GetDirection());
+
+    if (cross.Size() < 0.0001f)
+    {
+        VECTOR3 reference = VECTOR3(0, 1, 0);
+
+        if (fabsf(up.y) > 0.9f)
+        {
+            reference = VECTOR3(1, 0, 0);
+        }
+
+        //cross = up.Cross(reference);
+        cross = VCross(up, reference);
+    }
+
+    int dodgeRandDir = GetRand(1);
+
+    if (dodgeRandDir == 0)
+    {
+        dodgeDirection = cross.Normalize();
+    }
+    else
+    {
+        dodgeDirection = -cross.Normalize(); 
+    }
+
+    dodgeTimer = 0.0f;
+    moveState = MoveState::DODGE;
 }
 

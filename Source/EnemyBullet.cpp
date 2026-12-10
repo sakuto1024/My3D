@@ -40,7 +40,7 @@ void EnemyBullet::Update()
 
 	if (broom->CheckHitEnemyBullet(position, radius))
 	{
-		broom->OnDamage(50.0f);
+		broom->OnDamage(3.0f);
 		DestroyMe();
 		return;
 	}

@@ -21,6 +21,8 @@ public:
 	void Update() override;
 	void Draw() override;
 
+	VECTOR3 GetDirection() { return direction; }	// 魔法弾の進行方向を取得する
+
 private:
 	void UpdateHoming(float deltaTime);
 
