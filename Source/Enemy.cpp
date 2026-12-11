@@ -27,6 +27,7 @@ namespace
 
     const float DODGE_SPEED = 2000.0f;
     const float DODGE_DURATION = 0.4f;
+    const float DODGE_COOLDOWN = 3.0f;
 }
 
 Enemy::Enemy(VECTOR3 pos, float rotY)
@@ -56,6 +57,7 @@ Enemy::Enemy(VECTOR3 pos, float rotY)
 
     dodgeDirection = VECTOR3(0, 0, 0);
     dodgeTimer = 0.0f;
+    dodgeCooldownTimer = 0.0f;
 
     isAlive = true;
 }
@@ -69,6 +71,14 @@ Enemy::~Enemy()
 void Enemy::Update()
 {
     float deltaTime = Time::DeltaTime();
+
+    if (dodgeCooldownTimer > 0.0f)
+    {
+       dodgeCooldownTimer -= deltaTime;
+       if (dodgeCooldownTimer <= 0.0f)
+           dodgeCooldownTimer = 0.0f;
+
+    }
 
     Broom* broom = FindGameObject<Broom>();
 
@@ -95,7 +105,8 @@ void Enemy::Update()
 
     MagicBullet* playerBullet = FindThreateningBullet();
     VECTOR3 pBulletPos = VECTOR3(0, 0, 0);
-    if (playerBullet != nullptr && moveState != MoveState::DODGE && attackState == AttackState::WAIT)
+    if (playerBullet != nullptr && moveState != MoveState::DODGE && 
+        attackState == AttackState::WAIT && dodgeCooldownTimer <= 0.0f)
     {
         pBulletPos = playerBullet->GetPosition();
         StartDodge(playerBullet);
@@ -263,7 +274,7 @@ void Enemy::UpdateWindup(float deltaTime)
 
 void Enemy::UpdateAttacking(float deltaTime)
 {
-    new EnemyBullet(VECTOR3(position.x, position.y + 100, position.z), rotation, VECTOR3(0, 0, -3000), 10, 5);
+    new EnemyBullet(VECTOR3(position.x, position.y + 100, position.z), rotation, VECTOR3(0, 0, -3000), 15, 5);
 
     attackState = AttackState::RECOVERY;
 }
@@ -468,6 +479,7 @@ void Enemy::UpdateMovement(float deltaTime)
         if (dodgeTimer >= DODGE_DURATION)
         {
             moveState = MoveState::STOP;
+            dodgeCooldownTimer = DODGE_COOLDOWN;
         }
     }
 

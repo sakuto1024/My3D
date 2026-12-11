@@ -83,6 +83,7 @@ private:
 
 	VECTOR3 dodgeDirection;
 	float dodgeTimer;
+	float dodgeCooldownTimer;
 
 	void UpdateMovement(float deltaTime);
 	void StartDodge(MagicBullet* bullet);

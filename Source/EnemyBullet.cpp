@@ -59,5 +59,5 @@ void EnemyBullet::Update()
 
 void EnemyBullet::Draw()
 {
-	DrawSphere3D(position, radius, 10, GetColor(0, 255, 255), GetColor(0, 255, 255), TRUE);
+	DrawSphere3D(position, radius, 10, GetColor(255, 0, 0), GetColor(0, 255, 255), TRUE);
 }
