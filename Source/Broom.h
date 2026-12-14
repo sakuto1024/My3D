@@ -47,6 +47,10 @@ public:
 	bool IsAlive() { return isAlive; }
 	bool IsDeathAnimationFinished();
 
+	float GetHealth() { return health; }
+	float GetMaxHealth();
+	float GetMP() { return mp; }
+	float GetMaxMP();
 	Enemy* GetLockOnTarget() const { return lockOnTarget; }
 
 private:
@@ -80,6 +84,13 @@ private:
 
 	bool isAlive;
 	float health;
+
+	float mp;
+	float mpRegenDelayTimer;
+	float attackCooldownTimer;
+
+	void UpdateMP(float deltaTime);
+	void UpdateAttack(float deltaTime);
 
 	Enemy* lockOnTarget;
 

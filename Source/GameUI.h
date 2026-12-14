@@ -13,4 +13,7 @@ public:
 
 private:
     void DrawLockOnMarker();
+    void DrawHealthGauge();
+    void DrawMPGauge();
+    void DrawGauge(int x, int y, int width, int height, float currentValue, float maxValue, unsigned int color);
 };

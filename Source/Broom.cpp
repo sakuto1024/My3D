@@ -16,14 +16,19 @@ namespace
 	const float NORMALFLIGHT_MAX_SPEED = 1500.0f;
 	const float BOOSTFLIGHT_MAX_SPEED = 2300.0f;
 	const float MIN_SPEED = 100.0f;
-
 	const float GROUND_MOVE_SPEED = 400.0f;
 
 	const float AIR_CONTROL_ACCELERATION = 300.0f;
-
 	const float G = 1500.55f;
 
 	const float LOCK_ON_RANGE = 5000.0f;
+
+	const float MAX_HEALTH = 100.0f;
+	const float MAX_MP = 100.0f;
+	const float MP_REGEN_SPEED = 15.0f;
+	const float MP_REGEN_DELAY = 1.5f;
+	const float NORMAL_MAGIC_MP_COST = 10.0f;
+	const float NORMAL_MAGIC_COOLDOWN = 0.3f;
 
 	const MagicBulletParam NORMAL_MAGIC
 	{
@@ -54,8 +59,12 @@ Broom::Broom(VECTOR3 pos)
 	//currentMaxSpeed = NORMALFLIGHT_MAX_SPEED;
 
 	hitSphereP = new HitSphereP(VECTOR3(0.0f, 120.0f, 0.0f), 50.0f);
-	health = 100.0f;
+	health = MAX_HEALTH;
 	isAlive = true;
+
+	mp = MAX_MP;
+	mpRegenDelayTimer = 0.0f;
+	attackCooldownTimer = 0.0f;
 
 	lockOnTarget = nullptr;
 }
@@ -84,6 +93,8 @@ void Broom::Update()
 		cam->SetPlayerPosition(position);
 		return;
 	}
+
+	UpdateMP(deltaTime);
 
 	switch (moveState)
 	{
@@ -124,11 +135,18 @@ void Broom::Update()
 	}
 
 	Pad* pad = FindGameObject<Pad>();
-	if (pad->PushTrigger(Pad::ATTACK))
+	/*if (pad->PushTrigger(Pad::ATTACK))
 	{
-		new MagicBullet(VECTOR3(position.x, position.y + 100.0f, position.z), Forward(), NORMAL_MAGIC, lockOnTarget);
-	}
+		if (mp >= NORMAL_MAGIC_MP_COST)
+		{
+			new MagicBullet(VECTOR3(position.x, position.y + 100.0f, position.z), Forward(), NORMAL_MAGIC, lockOnTarget);
+			mp -= NORMAL_MAGIC_MP_COST;
+			mpRegenDelayTimer = MP_REGEN_DELAY;
+		}
+	}*/
 	
+	UpdateAttack(deltaTime);
+
 	if (pad->PushTrigger(Pad::LOCK_ON))
 	{
 		if (lockOnTarget != nullptr)
@@ -201,6 +219,7 @@ void Broom::Update()
 	ImGui::Text("rotation: X: %.2f, Y: %.2f, Z: %.2f", rotation.x * (180 / DX_PI_F), rotation.y * (180 / DX_PI_F), rotation.z * (180 / DX_PI_F));
 	ImGui::Text("velocity: X: %.2f, Y: %.2f, Z: %.2f", velocity.x, velocity.y, velocity.z);
 	ImGui::Text("HP: %.2f", health);
+	ImGui::Text("MP: %.2f", mp);
 	ImGui::End();
 
 	Camera* cam = FindGameObject<Camera>();
@@ -650,5 +669,60 @@ bool Broom::IsDeathAnimationFinished()
 		return true;
 
 	return false;
+}
+
+float Broom::GetMaxHealth()
+{
+	return MAX_HEALTH;
+}
+
+float Broom::GetMaxMP()
+{
+	return MAX_MP;
+}
+
+void Broom::UpdateMP(float deltaTime)
+{
+	if (mpRegenDelayTimer > 0.0f)
+	{
+		mpRegenDelayTimer -= deltaTime;
+
+		if (mpRegenDelayTimer <= 0.0f)
+			mpRegenDelayTimer = 0.0f;
+	}
+	else
+	{
+		if (mp < MAX_MP)
+		{
+			mp += MP_REGEN_SPEED * deltaTime;
+
+			if (mp >= MAX_MP)
+				mp = MAX_MP;
+		}
+	}
+}
+
+void Broom::UpdateAttack(float deltaTime)
+{
+	if (attackCooldownTimer > 0.0f)
+	{
+		attackCooldownTimer -= deltaTime;
+
+		if (attackCooldownTimer <= 0.0f)
+			attackCooldownTimer = 0.0f;
+	}
+
+	Pad* pad = FindGameObject<Pad>();
+
+	if (pad->PushTrigger(Pad::ATTACK))
+	{
+		if (mp >= NORMAL_MAGIC_MP_COST && attackCooldownTimer <= 0.0f)
+		{
+			new MagicBullet(VECTOR3(position.x, position.y + 100.0f, position.z), Forward(), NORMAL_MAGIC, lockOnTarget);
+			mp -= NORMAL_MAGIC_MP_COST;
+			mpRegenDelayTimer = MP_REGEN_DELAY;
+			attackCooldownTimer = NORMAL_MAGIC_COOLDOWN;
+		}
+	}
 }
 
