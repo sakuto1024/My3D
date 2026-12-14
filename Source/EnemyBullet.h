@@ -12,7 +12,10 @@ public:
 
 private:
 	VECTOR3 velocity;
-	VECTOR3 speed;
+	float speed;
+	VECTOR3 direction;
 	float radius;
 	float lifeTime;
+
+	void UpdateHoming(float deltaTime);
 };
