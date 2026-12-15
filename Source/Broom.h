@@ -16,6 +16,7 @@ public:
 
 class Broom;
 class Enemy;
+class MagicBase;
 
 class Broom : public Object3D
 {
@@ -93,6 +94,8 @@ private:
 	void UpdateAttack(float deltaTime);
 
 	Enemy* lockOnTarget;
+
+	MagicBase* currentMagic_;
 
 protected:
 	Broom* broom;

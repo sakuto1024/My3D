@@ -6,6 +6,8 @@
 namespace
 {
 	const float HOMING_TURN_SPEED = 90.0f;
+
+	const float NORMAL_MAGIC_DAMAGE = 15.0f;
 }
 
 EnemyBullet::EnemyBullet(VECTOR3 pos, VECTOR3 rot, VECTOR3 vel, float r, float lt)
@@ -49,7 +51,7 @@ void EnemyBullet::Update()
 
 	if (broom->CheckHitEnemyBullet(position, radius))
 	{
-		broom->OnDamage(3.0f);
+		broom->OnDamage(NORMAL_MAGIC_DAMAGE);
 		DestroyMe();
 		return;
 	}

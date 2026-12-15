@@ -11,7 +11,7 @@ namespace
     const float MOVE_SPEED = 1000.0f;
     const float STRAFE_SPEED = 1000.0f;
 
-    const float WAIT_STATE_DURATION = 8.0f;
+    const float WAIT_STATE_DURATION = 3.0f;
     const float WINDUP_STATE_DURATION = 1.0f;
     const float AIM_DURATION = 0.7f;
     const float RECOVERY_STATE_DURATION = 1.0f;
@@ -28,6 +28,8 @@ namespace
     const float DODGE_SPEED = 2000.0f;
     const float DODGE_DURATION = 0.4f;
     const float DODGE_COOLDOWN = 3.0f;
+
+    const float MAX_HP = 15.0f;
 }
 
 Enemy::Enemy(VECTOR3 pos, float rotY)
@@ -44,7 +46,7 @@ Enemy::Enemy(VECTOR3 pos, float rotY)
 
 	capsule = new CapsuleE(VECTOR3(0, 120, 0), VECTOR3(0, 0, 0), 50);
     collideSphereE = new CollideSphereE(VECTOR3(0.0f, 0.0f, 0.0f), 90.0f);
-	health = 3.0f;
+	health = MAX_HP;
 
     attackState = AttackState::WAIT;
     stateTimer = 0.0f;

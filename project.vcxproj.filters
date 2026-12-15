@@ -101,6 +101,13 @@
     <ClCompile Include="Source\EnemyBullet.cpp">
       <Filter>NewPlay</Filter>
     </ClCompile>
+    <ClCompile Include="Source\MagicBase.cpp">
+      <Filter>NewPlay</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\NormalMagic.cpp">
+      <Filter>NewPlay</Filter>
+    </ClCompile>
+    <ClCompile Include="Source\MultiMagic.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Screen.h" />
@@ -214,6 +221,15 @@
       <Filter>NewPlay</Filter>
     </ClInclude>
     <ClInclude Include="Source\GameUI.h">
+      <Filter>NewPlay</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\MagicBase.h">
+      <Filter>NewPlay</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\NormalMagic.h">
+      <Filter>NewPlay</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\MultiMagic.h">
       <Filter>NewPlay</Filter>
     </ClInclude>
   </ItemGroup>

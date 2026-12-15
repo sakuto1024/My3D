@@ -143,9 +143,9 @@ void Stage::ReadMappingData(int stageNo)
 	//new Player(h.PlayerPosition, h.PlayerAngle);
 	new Broom(VECTOR3(0, 300, 0));
 	
-	new Enemy(VECTOR3(0, 1100, 300), 0.0f);
-	new Enemy(VECTOR3(-200, 900, 200), 0.0f);
-	new Enemy(VECTOR3(200, 900, 200), 0.0f);
+	new Enemy(VECTOR3(0, 1600, 300), 0.0f);
+	new Enemy(VECTOR3(-200, 1400, 200), 0.0f);
+	new Enemy(VECTOR3(200, 1400, 200), 0.0f);
 
 	for (int c = 0; c < h.CharaInfoNum; c++)
 	{

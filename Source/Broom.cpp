@@ -2,7 +2,7 @@
 #include "Camera.h"
 #include "Pad.h"
 #include "Stage.h"
-#include "MagicBullet.h"
+#include "NormalMagic.h"
 #include "Enemy.h"
 #include "Screen.h"
 #include "../ImGui/imgui.h"
@@ -27,17 +27,6 @@ namespace
 	const float MAX_MP = 100.0f;
 	const float MP_REGEN_SPEED = 15.0f;
 	const float MP_REGEN_DELAY = 1.5f;
-	const float NORMAL_MAGIC_MP_COST = 10.0f;
-	const float NORMAL_MAGIC_COOLDOWN = 0.3f;
-
-	const MagicBulletParam NORMAL_MAGIC
-	{
-		3000.0f,	//速度
-		20.0f,		//半径
-		5.0f,		//生存時間
-		1.5f,		//攻撃力
-		60.0f		//最大旋回速度
-	};
 }
 
 Broom::Broom(VECTOR3 pos)
@@ -67,11 +56,13 @@ Broom::Broom(VECTOR3 pos)
 	attackCooldownTimer = 0.0f;
 
 	lockOnTarget = nullptr;
+	currentMagic_ = new NormalMagic();
 }
 
 Broom::~Broom()
 {
 	delete hitSphereP;
+	delete currentMagic_;
 }
 
 void Broom::Update()
@@ -712,16 +703,19 @@ void Broom::UpdateAttack(float deltaTime)
 			attackCooldownTimer = 0.0f;
 	}
 
+	if (currentMagic_ == nullptr)
+		return;
+
 	Pad* pad = FindGameObject<Pad>();
 
 	if (pad->PushTrigger(Pad::ATTACK))
 	{
-		if (mp >= NORMAL_MAGIC_MP_COST && attackCooldownTimer <= 0.0f)
+		if (mp >= currentMagic_->GetMPCost() && attackCooldownTimer <= 0.0f)
 		{
-			new MagicBullet(VECTOR3(position.x, position.y + 100.0f, position.z), Forward(), NORMAL_MAGIC, lockOnTarget);
-			mp -= NORMAL_MAGIC_MP_COST;
+			currentMagic_->Cast(*this);
+			mp -= currentMagic_->GetMPCost();
 			mpRegenDelayTimer = MP_REGEN_DELAY;
-			attackCooldownTimer = NORMAL_MAGIC_COOLDOWN;
+			attackCooldownTimer = currentMagic_->GetCooldown();
 		}
 	}
 }

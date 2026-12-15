@@ -163,8 +163,11 @@
     <ClInclude Include="Source\Goblin.h" />
     <ClInclude Include="Source\Golem.h" />
     <ClInclude Include="Source\Light.h" />
+    <ClInclude Include="Source\MagicBase.h" />
     <ClInclude Include="Source\MagicBullet.h" />
     <ClInclude Include="Source\ModelViewer.h" />
+    <ClInclude Include="Source\MultiMagic.h" />
+    <ClInclude Include="Source\NormalMagic.h" />
     <ClInclude Include="Source\Object3D.h" />
     <ClInclude Include="Source\Pad.h" />
     <ClInclude Include="Source\Player.h" />
@@ -200,8 +203,11 @@
     <ClCompile Include="Source\Goblin.cpp" />
     <ClCompile Include="Source\Golem.cpp" />
     <ClCompile Include="Source\Light.cpp" />
+    <ClCompile Include="Source\MagicBase.cpp" />
     <ClCompile Include="Source\MagicBullet.cpp" />
     <ClCompile Include="Source\ModelViewer.cpp" />
+    <ClCompile Include="Source\MultiMagic.cpp" />
+    <ClCompile Include="Source\NormalMagic.cpp" />
     <ClCompile Include="Source\Object3D.cpp" />
     <ClCompile Include="Source\Pad.cpp" />
     <ClCompile Include="Source\Player.cpp" />
