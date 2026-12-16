@@ -107,7 +107,9 @@
     <ClCompile Include="Source\NormalMagic.cpp">
       <Filter>NewPlay</Filter>
     </ClCompile>
-    <ClCompile Include="Source\MultiMagic.cpp" />
+    <ClCompile Include="Source\MultiMagic.cpp">
+      <Filter>NewPlay</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Screen.h" />

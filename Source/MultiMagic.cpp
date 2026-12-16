@@ -7,7 +7,7 @@ namespace
 	const float MAGIC_MP_COST = 15.0f;
 	const float MAGIC_COOLDOWN = 3.0f;
 
-	const MagicBulletParam NORMAL_MAGIC
+	const MagicBulletParam MULTI_MAGIC
 	{
 		1800.0f,	//速度
 		20.0f,		//半径
@@ -30,7 +30,9 @@ void MultiMagic::Cast(Broom& caster)
 {
 	VECTOR3 pPos = caster.GetPosition();
 
-	new MagicBullet(VECTOR3(pPos.x, pPos.y + 100.0f, pPos.z), caster.Forward(), NORMAL_MAGIC, caster.GetLockOnTarget());
-	new MagicBullet(VECTOR3(pPos.x, pPos.y + 100.0f, pPos.z), caster.Forward() * MGetRotY(15.0f * DegToRad), NORMAL_MAGIC, caster.GetLockOnTarget());
-	new MagicBullet(VECTOR3(pPos.x, pPos.y + 100.0f, pPos.z), caster.Forward() * MGetRotY(-15.0f * DegToRad), NORMAL_MAGIC, caster.GetLockOnTarget());
+	for (int i = -1; i < 2; i++)
+	{
+		new MagicBullet(VECTOR3(pPos.x, pPos.y + 100.0f, pPos.z), caster.Forward() * MGetRotY(30.0f * i * DegToRad), MULTI_MAGIC, caster.GetLockOnTarget());
+	}
 }
+	
