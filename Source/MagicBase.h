@@ -16,9 +16,14 @@ public:
 	float GetCastTime() const{ return castTime_; }
 	float GetRecoveryTime() const { return recoveryTime_; }
 
+	void UpdateCooldown(float deltaTime);
+	void StartCooldown();
+	bool IsReady() const;
+
 protected:
 	float mpCost_;
 	float cooldown_;
+	float cooldownTimer_;
 	float castTime_;
 	float recoveryTime_;
 };

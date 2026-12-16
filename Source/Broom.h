@@ -1,5 +1,6 @@
 #pragma once
 #include "Object3D.h"
+#include <vector>
 
 class HitSphereP
 {
@@ -92,10 +93,13 @@ private:
 
 	void UpdateMP(float deltaTime);
 	void UpdateAttack(float deltaTime);
+	void UpdateMagicSelection();
 
 	Enemy* lockOnTarget;
 
-	MagicBase* currentMagic_;
+	//MagicBase* currentMagic_;
+	std::vector<MagicBase*> magics_;
+	int currentMagicIndex;
 
 protected:
 	Broom* broom;

@@ -65,6 +65,11 @@ void Pad::Update()
 		inputState.Buttons[DOWN] = 1;
 	}
 
+	if (CheckHitKey(KEY_INPUT_Q))
+	{
+		inputState.Buttons[SWITCH_MAGIC] = 1;
+	}
+
 	if (CheckHitKey(KEY_INPUT_LCONTROL))
 	{
 		inputState.Buttons[BOOST] = 1;

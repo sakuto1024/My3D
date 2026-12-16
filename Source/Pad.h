@@ -15,6 +15,7 @@ public:
 	static const int ATTACK = XINPUT_BUTTON_RIGHT_SHOULDER;
 	static const int UP = XINPUT_BUTTON_A;
 	static const int DOWN = XINPUT_BUTTON_B;
+	static const int SWITCH_MAGIC = XINPUT_BUTTON_Y;
 	static const int BOOST = XINPUT_BUTTON_LEFT_SHOULDER;
 	static const int RIDE = XINPUT_BUTTON_LEFT_THUMB;
 	static const int LOCK_ON = XINPUT_BUTTON_RIGHT_THUMB;

@@ -57,13 +57,19 @@ Broom::Broom(VECTOR3 pos)
 	attackCooldownTimer = 0.0f;
 
 	lockOnTarget = nullptr;
-	currentMagic_ = new MultiMagic();
+	//currentMagic_ = new MultiMagic();
+	currentMagicIndex = 0;
+	magics_.push_back(new NormalMagic());
+	magics_.push_back(new MultiMagic());
 }
 
 Broom::~Broom()
 {
 	delete hitSphereP;
-	delete currentMagic_;
+	for (int i = 0; i < magics_.size(); i++)
+	{
+		delete magics_[i];
+	}
 }
 
 void Broom::Update()
@@ -137,6 +143,11 @@ void Broom::Update()
 		}
 	}*/
 	
+	if (pad->PushTrigger(Pad::SWITCH_MAGIC))
+	{
+		UpdateMagicSelection();
+	}
+
 	UpdateAttack(deltaTime);
 
 	if (pad->PushTrigger(Pad::LOCK_ON))
@@ -696,28 +707,39 @@ void Broom::UpdateMP(float deltaTime)
 
 void Broom::UpdateAttack(float deltaTime)
 {
-	if (attackCooldownTimer > 0.0f)
+	for (MagicBase* magic : magics_)
 	{
-		attackCooldownTimer -= deltaTime;
-
-		if (attackCooldownTimer <= 0.0f)
-			attackCooldownTimer = 0.0f;
+		magic->UpdateCooldown(deltaTime);
 	}
 
-	if (currentMagic_ == nullptr)
+	if (magics_.empty() || currentMagicIndex < 0 || currentMagicIndex >= magics_.size())
+	{
+		return;
+	}
+
+	MagicBase* currentMagic = magics_[currentMagicIndex];
+
+	if (currentMagic == nullptr)
 		return;
 
 	Pad* pad = FindGameObject<Pad>();
 
 	if (pad->PushTrigger(Pad::ATTACK))
 	{
-		if (mp >= currentMagic_->GetMPCost() && attackCooldownTimer <= 0.0f)
+		if (mp >= currentMagic->GetMPCost() && currentMagic->IsReady())
 		{
-			currentMagic_->Cast(*this);
-			mp -= currentMagic_->GetMPCost();
+			currentMagic->Cast(*this);
+			mp -= currentMagic->GetMPCost();
 			mpRegenDelayTimer = MP_REGEN_DELAY;
-			attackCooldownTimer = currentMagic_->GetCooldown();
+			currentMagic->StartCooldown();
 		}
 	}
+}
+
+void Broom::UpdateMagicSelection()
+{
+	currentMagicIndex++;
+	if (currentMagicIndex >= magics_.size())
+		currentMagicIndex = 0;
 }
 
