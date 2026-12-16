@@ -3,6 +3,7 @@
 #include "Pad.h"
 #include "Stage.h"
 #include "NormalMagic.h"
+#include "MultiMagic.h"
 #include "Enemy.h"
 #include "Screen.h"
 #include "../ImGui/imgui.h"
@@ -56,7 +57,7 @@ Broom::Broom(VECTOR3 pos)
 	attackCooldownTimer = 0.0f;
 
 	lockOnTarget = nullptr;
-	currentMagic_ = new NormalMagic();
+	currentMagic_ = new MultiMagic();
 }
 
 Broom::~Broom()

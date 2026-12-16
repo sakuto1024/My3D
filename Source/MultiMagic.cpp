@@ -31,4 +31,6 @@ void MultiMagic::Cast(Broom& caster)
 	VECTOR3 pPos = caster.GetPosition();
 
 	new MagicBullet(VECTOR3(pPos.x, pPos.y + 100.0f, pPos.z), caster.Forward(), NORMAL_MAGIC, caster.GetLockOnTarget());
+	new MagicBullet(VECTOR3(pPos.x, pPos.y + 100.0f, pPos.z), caster.Forward() * MGetRotY(15.0f * DegToRad), NORMAL_MAGIC, caster.GetLockOnTarget());
+	new MagicBullet(VECTOR3(pPos.x, pPos.y + 100.0f, pPos.z), caster.Forward() * MGetRotY(-15.0f * DegToRad), NORMAL_MAGIC, caster.GetLockOnTarget());
 }
