@@ -2,10 +2,22 @@
 
 class Broom;
 
+struct MagicActionRestriction
+{
+	float moveSpeedRate = 1.0f;		//最大移動速度倍率
+	float accelerationRate = 1.0f;	//加速度倍率
+	float turnSpeedRate = 1.0f;		//旋回速度倍率
+	bool canMove = true;			//移動操作の許可
+	bool canTurn = true;			//旋回操作の許可
+	bool canBoost = true;			//ブースト飛行の許可
+	bool canCancel = true;			//魔法キャンセルの許可
+};
+
 class MagicBase
 {
 public:
-	MagicBase(float mpCost, float cooldown, float castTime, float recoveryTime);
+	MagicBase(float mpCost, float cooldown, float castTime, float recoveryTime, 
+		const MagicActionRestriction& castingRestriction, const MagicActionRestriction& recoveryRestriction);
 	virtual ~MagicBase() = default;
 
 	virtual void Cast(Broom& caster) = 0;
@@ -20,10 +32,16 @@ public:
 	void StartCooldown();
 	bool IsReady() const;
 
+	MagicActionRestriction GetCastingRestriction() const { return castingRestriction_; }
+	MagicActionRestriction GetRecoveryRestriction() const { return recoveryRestriction_; }
+
 protected:
 	float mpCost_;
 	float cooldown_;
 	float cooldownTimer_;
 	float castTime_;
 	float recoveryTime_;
+
+	MagicActionRestriction castingRestriction_;
+	MagicActionRestriction recoveryRestriction_;
 };

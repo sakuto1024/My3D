@@ -1,11 +1,13 @@
 #include "MagicBase.h"
 
-MagicBase::MagicBase(float mpCost, float cooldown, float castTime, float recoveryTime)
+MagicBase::MagicBase(float mpCost, float cooldown, float castTime, float recoveryTime, const MagicActionRestriction& castingRestriction, const MagicActionRestriction& recoveryRestriction)
 	:mpCost_(mpCost),
 	cooldown_(cooldown),
 	cooldownTimer_(0.0f),
 	castTime_(castTime),
-	recoveryTime_(recoveryTime)
+	recoveryTime_(recoveryTime),
+	castingRestriction_(castingRestriction),
+	recoveryRestriction_(recoveryRestriction)
 {
 }
 
