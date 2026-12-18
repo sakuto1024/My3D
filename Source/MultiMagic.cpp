@@ -15,10 +15,32 @@ namespace
 		1.5f,		//攻撃力
 		60.0f		//最大旋回速度
 	};
+
+	const MagicActionRestriction castingRestriction
+	{
+		0.8f,
+		0.8f,
+		0.8f,
+		true,
+		true,
+		true,
+		false
+	};
+
+	const MagicActionRestriction recoveryRestriction
+	{
+		0.8f,
+		0.8f,
+		0.8f,
+		true,
+		true,
+		true,
+		false
+	};
 }
 
 MultiMagic::MultiMagic()
-	:MagicBase(MAGIC_MP_COST, MAGIC_COOLDOWN, 0.0f, 0.0f)
+	:MagicBase(MAGIC_MP_COST, MAGIC_COOLDOWN, 0.0f, 0.0f, castingRestriction, recoveryRestriction)
 {
 }
 

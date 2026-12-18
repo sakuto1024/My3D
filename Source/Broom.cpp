@@ -46,6 +46,7 @@ Broom::Broom(VECTOR3 pos)
 
 	moveState = MoveState::GROUND;
 	flightState = FlightState::NORMAL;
+	attackState_ = AttackState::IDLE;
 	//currentMaxSpeed = NORMALFLIGHT_MAX_SPEED;
 
 	hitSphereP = new HitSphereP(VECTOR3(0.0f, 120.0f, 0.0f), 50.0f);
@@ -682,6 +683,34 @@ float Broom::GetMaxHealth()
 float Broom::GetMaxMP()
 {
 	return MAX_MP;
+}
+
+void Broom::UpdateAttackState(float deltaTime)
+{
+	MagicActionRestriction currentMagicCastingRestriction = magics_[currentMagicIndex]->GetCastingRestriction();
+	MagicActionRestriction currentMagicRecoveryRestriction = magics_[currentMagicIndex]->GetRecoveryRestriction();
+
+	switch (attackState_)
+	{
+	case AttackState::IDLE:
+
+		break;
+
+	case AttackState::CASTING:
+		velocity = currentMagicCastingRestriction.accelerationRate * deltaTime
+
+
+		break;
+
+	case AttackState::ACTIVE:
+
+		break;
+
+	case AttackState::RECOVERY:
+
+		break;
+
+	}
 }
 
 void Broom::UpdateMP(float deltaTime)

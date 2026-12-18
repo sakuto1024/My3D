@@ -82,6 +82,17 @@ private:
 	};
 	FlightState flightState;
 
+	enum class AttackState
+	{
+		IDLE,
+		CASTING,
+		ACTIVE,
+		RECOVERY
+	};
+	AttackState attackState_;
+
+	void UpdateAttackState(float deltaTime);
+
 	HitSphereP* hitSphereP;
 
 	bool isAlive;
