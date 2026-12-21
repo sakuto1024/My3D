@@ -3,6 +3,13 @@
 
 class Enemy;
 
+/// <summary>
+/// 魔法弾の速度,
+/// 魔法弾の半径,
+/// 魔法弾の生存時間,
+/// 魔法弾の攻撃力,
+/// 魔法弾の最大旋回角速度（度/秒）
+/// </summary>
 struct MagicBulletParam
 {
 	float speed;			// 魔法弾の速度

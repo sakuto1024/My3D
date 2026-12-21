@@ -7,6 +7,9 @@ namespace
 	const float MAGIC_MP_COST = 15.0f;
 	const float MAGIC_COOLDOWN = 3.0f;
 
+	const float MAGIC_CAST_TIME = 1.0f;
+	const float MAGIC_RECOVERY_TIME = 0.5f;
+
 	const MagicBulletParam MULTI_MAGIC
 	{
 		1800.0f,	//速度
@@ -16,31 +19,31 @@ namespace
 		60.0f		//最大旋回速度
 	};
 
-	const MagicActionRestriction castingRestriction
+	const MagicActionRestriction CASTING_RESTRICTION
 	{
-		0.8f,
-		0.8f,
+		0.5f,
+		0.5f,
 		0.8f,
 		true,
 		true,
-		true,
-		false
+		false,
+		true
 	};
 
-	const MagicActionRestriction recoveryRestriction
+	const MagicActionRestriction RECOVERY_RESTRICTION
 	{
-		0.8f,
-		0.8f,
-		0.8f,
+		0.5f,
+		0.7f,
+		0.7f,
 		true,
 		true,
-		true,
+		false,
 		false
 	};
 }
 
 MultiMagic::MultiMagic()
-	:MagicBase(MAGIC_MP_COST, MAGIC_COOLDOWN, 0.0f, 0.0f, castingRestriction, recoveryRestriction)
+	:MagicBase(MAGIC_MP_COST, MAGIC_COOLDOWN, MAGIC_CAST_TIME, MAGIC_RECOVERY_TIME, CASTING_RESTRICTION, RECOVERY_RESTRICTION)
 {
 }
 

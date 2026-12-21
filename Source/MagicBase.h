@@ -2,6 +2,15 @@
 
 class Broom;
 
+/// <summary>
+/// 最大移動速度倍率,
+/// 加速度倍率,
+/// 旋回速度倍率,
+/// 移動操作の許可,
+/// 旋回操作の許可,
+/// ブースト飛行の許可,
+/// 魔法キャンセルの許可
+/// </summary>
 struct MagicActionRestriction
 {
 	float moveSpeedRate = 1.0f;		//最大移動速度倍率

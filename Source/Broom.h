@@ -82,35 +82,42 @@ private:
 	};
 	FlightState flightState;
 
-	enum class AttackState
+	enum class MagicAttackState
 	{
 		IDLE,
 		CASTING,
 		ACTIVE,
 		RECOVERY
 	};
-	AttackState attackState_;
+	MagicAttackState magicAttackState_;
 
-	void UpdateAttackState(float deltaTime);
+	float magicAttackStateTimer_;
+
+	float mp;
+	float mpRegenDelayTimer;
+	float attackCooldownTimer;
+
+	//MagicBase* currentMagic_;
+	std::vector<MagicBase*> magics_;
+	int currentMagicIndex;
+
+	MagicBase* activeMagic_;
+
+	Enemy* lockOnTarget;
 
 	HitSphereP* hitSphereP;
 
 	bool isAlive;
 	float health;
 
-	float mp;
-	float mpRegenDelayTimer;
-	float attackCooldownTimer;
-
 	void UpdateMP(float deltaTime);
 	void UpdateAttack(float deltaTime);
+	void UpdateMagicIdle(float deltaTime);
+	void UpdateCasting(float deltaTime);
+	void UpdateRecovery(float deltaTime);
+	void ExecuteMagic();
+	void CancelMagic();
 	void UpdateMagicSelection();
-
-	Enemy* lockOnTarget;
-
-	//MagicBase* currentMagic_;
-	std::vector<MagicBase*> magics_;
-	int currentMagicIndex;
 
 protected:
 	Broom* broom;

@@ -46,7 +46,7 @@ Broom::Broom(VECTOR3 pos)
 
 	moveState = MoveState::GROUND;
 	flightState = FlightState::NORMAL;
-	attackState_ = AttackState::IDLE;
+	magicAttackState_ = MagicAttackState::IDLE;
 	//currentMaxSpeed = NORMALFLIGHT_MAX_SPEED;
 
 	hitSphereP = new HitSphereP(VECTOR3(0.0f, 120.0f, 0.0f), 50.0f);
@@ -56,6 +56,10 @@ Broom::Broom(VECTOR3 pos)
 	mp = MAX_MP;
 	mpRegenDelayTimer = 0.0f;
 	attackCooldownTimer = 0.0f;
+
+	magicAttackStateTimer_ = 0.0f;
+
+	activeMagic_ = nullptr;
 
 	lockOnTarget = nullptr;
 	//currentMagic_ = new MultiMagic();
@@ -685,34 +689,6 @@ float Broom::GetMaxMP()
 	return MAX_MP;
 }
 
-void Broom::UpdateAttackState(float deltaTime)
-{
-	MagicActionRestriction currentMagicCastingRestriction = magics_[currentMagicIndex]->GetCastingRestriction();
-	MagicActionRestriction currentMagicRecoveryRestriction = magics_[currentMagicIndex]->GetRecoveryRestriction();
-
-	switch (attackState_)
-	{
-	case AttackState::IDLE:
-
-		break;
-
-	case AttackState::CASTING:
-		velocity = currentMagicCastingRestriction.accelerationRate * deltaTime
-
-
-		break;
-
-	case AttackState::ACTIVE:
-
-		break;
-
-	case AttackState::RECOVERY:
-
-		break;
-
-	}
-}
-
 void Broom::UpdateMP(float deltaTime)
 {
 	if (mpRegenDelayTimer > 0.0f)
@@ -763,6 +739,26 @@ void Broom::UpdateAttack(float deltaTime)
 			currentMagic->StartCooldown();
 		}
 	}
+}
+
+void Broom::UpdateMagicIdle(float deltaTime)
+{
+}
+
+void Broom::UpdateCasting(float deltaTime)
+{
+}
+
+void Broom::UpdateRecovery(float deltaTime)
+{
+}
+
+void Broom::ExecuteMagic()
+{
+}
+
+void Broom::CancelMagic()
+{
 }
 
 void Broom::UpdateMagicSelection()

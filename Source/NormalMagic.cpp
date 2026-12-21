@@ -7,6 +7,9 @@ namespace
 	const float MAGIC_MP_COST = 10.0f;
 	const float MAGIC_COOLDOWN = 0.3f;
 
+	const float MAGIC_CAST_TIME = 0.0f;
+	const float MAGIC_RECOVERY_TIME = 0.0f;
+
 	const MagicBulletParam NORMAL_MAGIC
 	{
 		3000.0f,	//速度
@@ -16,7 +19,7 @@ namespace
 		60.0f		//最大旋回速度
 	};
 
-	const MagicActionRestriction castingRestriction
+	const MagicActionRestriction CASTING_RESTRICTION
 	{
 		1.0f,
 		1.0f,
@@ -27,7 +30,7 @@ namespace
 		false
 	};
 
-	const MagicActionRestriction recoveryRestriction
+	const MagicActionRestriction RECOVERY_RESTRICTION
 	{
 		1.0f,
 		1.0f,
@@ -40,7 +43,7 @@ namespace
 }
 
 NormalMagic::NormalMagic()
-	:MagicBase(MAGIC_MP_COST, MAGIC_COOLDOWN, 0.0f, 0.0f, castingRestriction, recoveryRestriction)
+	:MagicBase(MAGIC_MP_COST, MAGIC_COOLDOWN, MAGIC_CAST_TIME, MAGIC_RECOVERY_TIME, CASTING_RESTRICTION, RECOVERY_RESTRICTION)
 {
 }
 
