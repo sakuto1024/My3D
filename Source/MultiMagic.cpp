@@ -7,7 +7,7 @@ namespace
 	const float MAGIC_MP_COST = 15.0f;
 	const float MAGIC_COOLDOWN = 3.0f;
 
-	const float MAGIC_CAST_TIME = 1.0f;
+	const float MAGIC_CAST_TIME = 3.0f;
 	const float MAGIC_RECOVERY_TIME = 0.5f;
 
 	const MagicBulletParam MULTI_MAGIC
@@ -25,8 +25,8 @@ namespace
 		0.5f,
 		0.8f,
 		true,
-		true,
 		false,
+		true,
 		true
 	};
 
@@ -36,8 +36,8 @@ namespace
 		0.7f,
 		0.7f,
 		true,
-		true,
 		false,
+		true,
 		false
 	};
 }

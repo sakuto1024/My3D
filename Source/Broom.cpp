@@ -16,6 +16,8 @@ namespace
 {
 	const float NORMALFLIGHT_MAX_SPEED = 1500.0f;
 	const float BOOSTFLIGHT_MAX_SPEED = 2300.0f;
+	const float NORMALFLIGHT_BASE_TURNSPEED = 1800.0f;
+	const float BOOSTFLIGHT_BASE_TURNSPEED = 50.0f;
 	const float MIN_SPEED = 100.0f;
 	const float GROUND_MOVE_SPEED = 400.0f;
 
@@ -47,7 +49,6 @@ Broom::Broom(VECTOR3 pos)
 	moveState = MoveState::GROUND;
 	flightState = FlightState::NORMAL;
 	magicAttackState_ = MagicAttackState::IDLE;
-	//currentMaxSpeed = NORMALFLIGHT_MAX_SPEED;
 
 	hitSphereP = new HitSphereP(VECTOR3(0.0f, 120.0f, 0.0f), 50.0f);
 	health = MAX_HEALTH;
@@ -55,7 +56,6 @@ Broom::Broom(VECTOR3 pos)
 
 	mp = MAX_MP;
 	mpRegenDelayTimer = 0.0f;
-	attackCooldownTimer = 0.0f;
 
 	magicAttackStateTimer_ = 0.0f;
 
@@ -99,23 +99,6 @@ void Broom::Update()
 
 	UpdateMP(deltaTime);
 
-	switch (moveState)
-	{
-	case MoveState::GROUND:
-		UpdateGround(deltaTime);
-		break;
-
-	case MoveState::FALLING:
-		UpdateFalling(deltaTime);
-		break;
-
-	case MoveState::RIDING:
-		UpdateRiding(deltaTime);
-		break;
-	}
-	
-	position += velocity * deltaTime;
-
 	auto enemies = FindGameObjects<Enemy>();
 	bool found = false;
 
@@ -138,15 +121,6 @@ void Broom::Update()
 	}
 
 	Pad* pad = FindGameObject<Pad>();
-	/*if (pad->PushTrigger(Pad::ATTACK))
-	{
-		if (mp >= NORMAL_MAGIC_MP_COST)
-		{
-			new MagicBullet(VECTOR3(position.x, position.y + 100.0f, position.z), Forward(), NORMAL_MAGIC, lockOnTarget);
-			mp -= NORMAL_MAGIC_MP_COST;
-			mpRegenDelayTimer = MP_REGEN_DELAY;
-		}
-	}*/
 	
 	if (pad->PushTrigger(Pad::SWITCH_MAGIC))
 	{
@@ -154,6 +128,23 @@ void Broom::Update()
 	}
 
 	UpdateAttack(deltaTime);
+
+	switch (moveState)
+	{
+	case MoveState::GROUND:
+		UpdateGround(deltaTime);
+		break;
+
+	case MoveState::FALLING:
+		UpdateFalling(deltaTime);
+		break;
+
+	case MoveState::RIDING:
+		UpdateRiding(deltaTime);
+		break;
+	}
+
+	position += velocity * deltaTime;
 
 	if (pad->PushTrigger(Pad::LOCK_ON))
 	{
@@ -228,6 +219,13 @@ void Broom::Update()
 	ImGui::Text("velocity: X: %.2f, Y: %.2f, Z: %.2f", velocity.x, velocity.y, velocity.z);
 	ImGui::Text("HP: %.2f", health);
 	ImGui::Text("MP: %.2f", mp);
+	ImGui::End();
+
+	ImGui::Begin("Magics");
+	if (currentMagicIndex == 0)
+		ImGui::Text("NormalMagic");
+	if (currentMagicIndex == 1)
+		ImGui::Text("MultiMagic");
 	ImGui::End();
 
 	Camera* cam = FindGameObject<Camera>();
@@ -391,6 +389,15 @@ void Broom::UpdateRiding(float deltaTime)
 
 	Pad* pad = FindGameObject<Pad>();
 
+	MagicActionRestriction currentMagicRestriction = GetCurrentMagicRestriction();
+
+	if (flightState == FlightState::BOOST)
+	{
+		if (!currentMagicRestriction.canBoost || !currentMagicRestriction.canMove)
+			flightState = FlightState::NORMAL;
+	}
+		
+
 	switch (flightState)
 	{
 	case FlightState::NORMAL:
@@ -441,44 +448,38 @@ void Broom::UpdateNormalFlight(float deltaTime)
 	float decay = powf(deceleration, deltaTime * 60.0f);
 	float t = 1.0f - powf(0.9f, deltaTime * 60.0f);
 
-	bool isOverSpeed = velocity.Size() > NORMALFLIGHT_MAX_SPEED;
+	const MagicActionRestriction restriction = GetCurrentMagicRestriction();
+	const float currentAcceleration = GetCurrentAcceleration();
+	const float currentMaxSpeed = GetCurrentMaxSpeed();
+
+	const float maxTurnAngle = NORMALFLIGHT_BASE_TURNSPEED * restriction.turnSpeedRate * deltaTime * DegToRad;
+
+	const bool hasStickInput = lx != 0.0f || ly != 0.0f;
+	const bool hasMoveInput = hasStickInput && restriction.canMove;
+	const bool hasTurnInput = hasStickInput && restriction.canTurn;
+	const bool hasUpInput = pad->Pushed(Pad::UP) && restriction.canMove;
+	const bool hasDownInput = pad->Pushed(Pad::DOWN) && restriction.canMove;
+
+	bool isOverSpeed = velocity.Size() > currentMaxSpeed;
 
 	//通常飛行時にピッチ回転を正面に戻す
 	rotation.x = rotation.x + (0.0f - rotation.x) * t;
 
-	if (lx != 0.0f || ly != 0.0f) //スティックを入れた
+	float angle = atan2f(lx, ly);
+	Camera* cam = FindGameObject<Camera>();
+	VECTOR3 moveDir = VECTOR3(0, 0, 0);
+
+	if (hasStickInput)
 	{
-		float angle = atan2f(lx, ly);
-		Camera* cam = FindGameObject<Camera>();
-		VECTOR3 vel = cam->Forward() * acceleration * MGetRotY(angle); //進むベクトル
-		//VECTOR3 vel = VECTOR3(0, 0, 1) * acceleration * MGetRotY(angle); //進むベクトル
+		moveDir = cam->Forward() * MGetRotY(angle);
+	}
 
-		velocity += vel * deltaTime;
-
-		VECTOR3 forward = VECTOR3(0, 0, 1) * MGetRotY(this->rotation.y); //今の、前ベクトル
-		VECTOR3 velNorm = vel.Normalize();
-		float c = velNorm.Dot(forward);
-		if (c >= cos(30.0f * DegToRad))
-		{
-			//this->position += vel;
-			this->rotation.y = atan2f(vel.x, vel.z);
-		}
-		else
-		{
-			VECTOR3 right = VECTOR3(1, 0, 0) * MGetRotY(this->rotation.y);
-			float c = velNorm.Dot(right);
-			if (c > 0)
-			{
-				this->rotation.y += 30.0f * DegToRad;
-			}
-			else
-			{
-				this->rotation.y -= 30.0f * DegToRad;
-			}
-		}
+	if (hasMoveInput)
+	{
+		velocity += moveDir * currentAcceleration * deltaTime;
 	}
 	else
-	{ //スティックを倒してない
+	{
 		if (!isOverSpeed)
 		{
 			velocity.x = velocity.x * decay;
@@ -486,14 +487,39 @@ void Broom::UpdateNormalFlight(float deltaTime)
 		}
 	}
 
-	if (pad->Pushed(Pad::UP))
+	if (hasTurnInput)
 	{
-		//velocity.y *= acceleration;
-		velocity += VECTOR3(0, 1, 0) * acceleration * deltaTime;
+		VECTOR3 forward = VECTOR3(0, 0, 1) * MGetRotY(this->rotation.y); //今の、前ベクトル
+		VECTOR3 moveDirNorm = moveDir.Normalize();
+		float c = moveDirNorm.Dot(forward);
+		if (c >= cos(maxTurnAngle))
+		{
+			//this->position += vel;
+			this->rotation.y = atan2f(moveDir.x, moveDir.z);
+		}
+		else
+		{
+			VECTOR3 right = VECTOR3(1, 0, 0) * MGetRotY(this->rotation.y);
+			float c = moveDir.Dot(right);
+			if (c > 0)
+			{
+				this->rotation.y += maxTurnAngle;
+			}
+			else
+			{
+				this->rotation.y -= maxTurnAngle;
+			}
+		}
 	}
-	else if (pad->Pushed(Pad::DOWN))
+
+	if (hasUpInput)
 	{
-		velocity += VECTOR3(0, -1, 0) * acceleration * deltaTime;
+		velocity += VECTOR3(0, 1, 0) * currentAcceleration * deltaTime;
+
+	}
+	else if (hasDownInput)
+	{
+		velocity -= VECTOR3(0, 1, 0) * currentAcceleration * deltaTime;
 	}
 	else
 	{
@@ -502,19 +528,13 @@ void Broom::UpdateNormalFlight(float deltaTime)
 			velocity.y = velocity.y * decay;
 		}
 	}
-
-	/*VECTOR3 velocityNorm = velocity.Normalize();
-	if (velocity.Size() > MAX_SPEED)
-	{
-		velocity = velocityNorm * MAX_SPEED;
-	}*/
-
-	if (velocity.Size() < MIN_SPEED && lx == 0.0f && ly == 0.0f && !pad->Pushed(Pad::UP) && !pad->Pushed(Pad::DOWN))
+	
+	if (velocity.Size() < MIN_SPEED && !hasMoveInput && !hasUpInput && !hasDownInput)
 	{
 		velocity = VECTOR3(0, 0, 0);
 	}
 
-	if (pad->Pushed(Pad::BOOST))
+	if (pad->Pushed(Pad::BOOST) && restriction.canBoost && restriction.canMove)
 	{
 		flightState = FlightState::BOOST;
 		//currentMaxSpeed = GetCurrentMaxSpeed();
@@ -529,24 +549,26 @@ void Broom::UpdateBoostFlight(float deltaTime)
 	float rx = pad->RStickX();
 	float ry = pad->RStickY();
 
-	float turnSpeed = 50.0f;
+	MagicActionRestriction restriction = GetCurrentMagicRestriction();
+
+	const float maxTurnAngle = BOOSTFLIGHT_BASE_TURNSPEED * restriction.turnSpeedRate * deltaTime * DegToRad;
 
 	if (pad->Pushed(Pad::BOOST))
 	{
-		if (lx != 0)
+		if (lx != 0 && restriction.canTurn)
 		{
-			rotation.y += lx * (turnSpeed * DegToRad) * deltaTime;
+			rotation.y += lx * maxTurnAngle;
 		}
 
-		if (ly != 0)
+		if (ly != 0 && restriction.canTurn)
 		{
-			rotation.x += ly * (turnSpeed * DegToRad) * deltaTime;
+			rotation.x += ly * maxTurnAngle;
 		}
 		//ピッチ回転の最大角度と最小角度の制限
 		rotation.x = std::clamp(rotation.x, (-80.0f * DegToRad), (80.0f * DegToRad));
 
 		/*VECTOR3 forward = Forward();*/
-		float speed = velocity.Size() + (acceleration * deltaTime);
+		float speed = velocity.Size() + (GetCurrentAcceleration() * deltaTime);
 		velocity = Forward() * speed;
 
 		/*VECTOR3 vel = Forward() * acceleration;
@@ -598,18 +620,22 @@ float Broom::GetCurrentMaxSpeed()
 	switch (flightState)
 	{
 	case FlightState::NORMAL:
-		return NORMALFLIGHT_MAX_SPEED;
+		return NORMALFLIGHT_MAX_SPEED * GetCurrentMagicRestriction().moveSpeedRate;
 		break;
-		
+
 	case FlightState::BOOST:
-		return BOOSTFLIGHT_MAX_SPEED;
+		return BOOSTFLIGHT_MAX_SPEED * GetCurrentMagicRestriction().moveSpeedRate;
 		break;
 
 	default:
 		return 0;
 		break;
 	}
-	
+}
+
+float Broom::GetCurrentAcceleration() const
+{
+	return acceleration * GetCurrentMagicRestriction().accelerationRate;
 }
 
 bool Broom::isBoosted()
@@ -689,6 +715,19 @@ float Broom::GetMaxMP()
 	return MAX_MP;
 }
 
+MagicActionRestriction Broom::GetCurrentMagicRestriction() const
+{
+	if (activeMagic_ == nullptr)
+		return MagicActionRestriction{};
+
+	if (magicAttackState_ == MagicAttackState::CASTING)
+		return activeMagic_->GetCastingRestriction();
+	else if (magicAttackState_ == MagicAttackState::RECOVERY)
+		return activeMagic_->GetRecoveryRestriction();
+
+	return MagicActionRestriction{};
+}
+
 void Broom::UpdateMP(float deltaTime)
 {
 	if (mpRegenDelayTimer > 0.0f)
@@ -717,13 +756,43 @@ void Broom::UpdateAttack(float deltaTime)
 		magic->UpdateCooldown(deltaTime);
 	}
 
+	if (magicAttackStateTimer_ > 0.0f)
+	{
+		magicAttackStateTimer_ -= deltaTime;
+
+		if (magicAttackStateTimer_ <= 0.0f)
+			magicAttackStateTimer_ = 0.0f;
+	}
+
 	if (magics_.empty() || currentMagicIndex < 0 || currentMagicIndex >= magics_.size())
 	{
 		return;
 	}
 
-	MagicBase* currentMagic = magics_[currentMagicIndex];
+	switch (magicAttackState_)
+	{
+	case MagicAttackState::IDLE:
+		UpdateMagicIdle(deltaTime);
+		break;
 
+	case MagicAttackState::CASTING:
+		UpdateCasting(deltaTime);
+		break;
+
+	case MagicAttackState::ACTIVE:
+		
+		break;
+
+	case MagicAttackState::RECOVERY:
+		UpdateRecovery(deltaTime);
+		break;
+	}
+}
+
+void Broom::UpdateMagicIdle(float deltaTime)
+{
+
+	MagicBase* currentMagic = magics_[currentMagicIndex];
 	if (currentMagic == nullptr)
 		return;
 
@@ -733,32 +802,80 @@ void Broom::UpdateAttack(float deltaTime)
 	{
 		if (mp >= currentMagic->GetMPCost() && currentMagic->IsReady())
 		{
-			currentMagic->Cast(*this);
-			mp -= currentMagic->GetMPCost();
-			mpRegenDelayTimer = MP_REGEN_DELAY;
-			currentMagic->StartCooldown();
+			activeMagic_ = currentMagic;
+
+			if (activeMagic_->GetCastTime() == 0.0f)
+			{
+				ExecuteMagic();
+				return;
+			}
+
+			magicAttackStateTimer_ = activeMagic_->GetCastTime();
+
+			magicAttackState_ = MagicAttackState::CASTING;
 		}
 	}
 }
 
-void Broom::UpdateMagicIdle(float deltaTime)
-{
-}
-
 void Broom::UpdateCasting(float deltaTime)
 {
+	if (activeMagic_ == nullptr)
+	{
+		CancelMagic();
+		return;
+	}
+
+	MagicActionRestriction activeMagicCastingRestriction = activeMagic_->GetCastingRestriction();
+
+	Pad* pad = FindGameObject<Pad>();
+
+	if (pad->PushTrigger(Pad::BOOST) && flightState == FlightState::NORMAL && moveState == MoveState::RIDING)
+	{
+		if ((!activeMagicCastingRestriction.canBoost || !activeMagicCastingRestriction.canMove) && activeMagicCastingRestriction.canCancel)
+		{
+			CancelMagic();
+			return;
+		}
+	}
+
+	if (magicAttackStateTimer_ <= 0.0f)
+	{
+		ExecuteMagic();
+	}
 }
 
 void Broom::UpdateRecovery(float deltaTime)
 {
+	if (magicAttackStateTimer_ <= 0.0f)
+	{
+		activeMagic_ = nullptr;
+
+		magicAttackState_ = MagicAttackState::IDLE;
+	}
 }
 
 void Broom::ExecuteMagic()
 {
+	activeMagic_->Cast(*this);
+	mp -= activeMagic_->GetMPCost();
+	mpRegenDelayTimer = MP_REGEN_DELAY;
+	activeMagic_->StartCooldown();
+	magicAttackStateTimer_ = activeMagic_->GetRecoveryTime();
+
+	if (activeMagic_->GetRecoveryTime() == 0.0f)
+	{	
+		magicAttackState_ = MagicAttackState::IDLE;
+		activeMagic_ = nullptr;
+	}
+	else
+		magicAttackState_ = MagicAttackState::RECOVERY;
 }
 
 void Broom::CancelMagic()
 {
+	magicAttackState_ = MagicAttackState::IDLE;
+	magicAttackStateTimer_ = 0.0f;
+	activeMagic_ = nullptr;
 }
 
 void Broom::UpdateMagicSelection()

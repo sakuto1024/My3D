@@ -1,6 +1,7 @@
 #pragma once
 #include "Object3D.h"
 #include <vector>
+#include "MagicBase.h"
 
 class HitSphereP
 {
@@ -37,6 +38,7 @@ public:
 	void UpdateDead(float deltaTime);
 
 	float GetCurrentMaxSpeed();
+	float GetCurrentAcceleration() const;
 
 	bool isBoosted();
 	VECTOR3 GetRotation();
@@ -54,6 +56,7 @@ public:
 	float GetMP() { return mp; }
 	float GetMaxMP();
 	Enemy* GetLockOnTarget() const { return lockOnTarget; }
+	MagicActionRestriction GetCurrentMagicRestriction() const;
 
 private:
 	//速度ベクトル
@@ -62,8 +65,6 @@ private:
 	float acceleration;
 	//減速度
 	float deceleration;
-
-	float currentMaxSpeed;
 
 	enum class MoveState
 	{
@@ -95,9 +96,7 @@ private:
 
 	float mp;
 	float mpRegenDelayTimer;
-	float attackCooldownTimer;
 
-	//MagicBase* currentMagic_;
 	std::vector<MagicBase*> magics_;
 	int currentMagicIndex;
 
