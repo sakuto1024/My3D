@@ -53,9 +53,9 @@ void PlayScene::Update()
 
 void PlayScene::Draw()
 {
-    SetFontSize(20);
-    DrawString(0, 0, "PLAY SCENE", COL_WHITE);
-    DrawString(100, 400, "Push [T]Key To Title", COL_WHITE);
+    //SetFontSize(20);
+    //DrawString(0, 0, "PLAY SCENE", COL_WHITE);
+    //DrawString(100, 400, "Push [T]Key To Title", COL_WHITE);
 
     if (isGameOver)
     {
