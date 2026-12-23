@@ -10,6 +10,8 @@ namespace
 	const float MAGIC_CAST_TIME = 0.0f;
 	const float MAGIC_RECOVERY_TIME = 0.0f;
 
+	const std::string MAGIC_NAME = "NormalMagic";
+
 	const MagicBulletParam NORMAL_MAGIC
 	{
 		3000.0f,	//速度
@@ -43,7 +45,7 @@ namespace
 }
 
 NormalMagic::NormalMagic()
-	:MagicBase(MAGIC_MP_COST, MAGIC_COOLDOWN, MAGIC_CAST_TIME, MAGIC_RECOVERY_TIME, CASTING_RESTRICTION, RECOVERY_RESTRICTION)
+	:MagicBase(MAGIC_MP_COST, MAGIC_COOLDOWN, MAGIC_CAST_TIME, MAGIC_RECOVERY_TIME, CASTING_RESTRICTION, RECOVERY_RESTRICTION, MAGIC_NAME)
 {
 }
 

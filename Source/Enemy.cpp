@@ -6,6 +6,8 @@
 #include "Stage.h"
 #include "MagicBullet.h"
 
+#define DEBUG_MODE false
+
 namespace
 {
     const float MOVE_SPEED = 1000.0f;
@@ -47,6 +49,7 @@ Enemy::Enemy(VECTOR3 pos, float rotY)
 	capsule = new CapsuleE(VECTOR3(0, 120, 0), VECTOR3(0, 0, 0), 50);
     collideSphereE = new CollideSphereE(VECTOR3(0.0f, 0.0f, 0.0f), 90.0f);
 	health = MAX_HP;
+	maxHP_ = MAX_HP;
 
     attackState = AttackState::WAIT;
     stateTimer = 0.0f;
@@ -114,11 +117,12 @@ void Enemy::Update()
         StartDodge(playerBullet);
     }
     
+#if DEBUG_MODE 
     ImGui::Begin("TureateningBullet");
     ImGui::Text("position: X: %.2f, Y: %.2f, Z: %.2f",
         pBulletPos.x, pBulletPos.y, pBulletPos.z);
     ImGui::End();
-    
+#endif
 
     UpdateMovement(deltaTime);
 
@@ -162,9 +166,11 @@ void Enemy::Update()
         }
     }
 
+#if DEBUG_MODE
     ImGui::Begin("EnemyHealth");
     ImGui::Text("HP: %f", health);
     ImGui::End();
+#endif
 }
 
 void Enemy::Draw()

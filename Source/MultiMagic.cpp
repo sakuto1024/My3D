@@ -7,8 +7,10 @@ namespace
 	const float MAGIC_MP_COST = 15.0f;
 	const float MAGIC_COOLDOWN = 3.0f;
 
-	const float MAGIC_CAST_TIME = 3.0f;
+	const float MAGIC_CAST_TIME = 1.0f;
 	const float MAGIC_RECOVERY_TIME = 0.5f;
+
+	const std::string MAGIC_NAME = "MultiMagic";
 
 	const MagicBulletParam MULTI_MAGIC
 	{
@@ -25,7 +27,7 @@ namespace
 		0.5f,
 		0.8f,
 		true,
-		false,
+		true,
 		true,
 		true
 	};
@@ -43,7 +45,7 @@ namespace
 }
 
 MultiMagic::MultiMagic()
-	:MagicBase(MAGIC_MP_COST, MAGIC_COOLDOWN, MAGIC_CAST_TIME, MAGIC_RECOVERY_TIME, CASTING_RESTRICTION, RECOVERY_RESTRICTION)
+	:MagicBase(MAGIC_MP_COST, MAGIC_COOLDOWN, MAGIC_CAST_TIME, MAGIC_RECOVERY_TIME, CASTING_RESTRICTION, RECOVERY_RESTRICTION, MAGIC_NAME)
 {
 }
 

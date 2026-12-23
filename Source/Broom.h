@@ -18,7 +18,6 @@ public:
 
 class Broom;
 class Enemy;
-class MagicBase;
 
 class Broom : public Object3D
 {
@@ -57,6 +56,8 @@ public:
 	float GetMaxMP();
 	Enemy* GetLockOnTarget() const { return lockOnTarget; }
 	MagicActionRestriction GetCurrentMagicRestriction() const;
+
+	MagicBase* GetCurrentMagic() const { return magics_[currentMagicIndex]; }
 
 private:
 	//速度ベクトル

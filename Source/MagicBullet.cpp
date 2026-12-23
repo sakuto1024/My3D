@@ -4,6 +4,7 @@
 #include <algorithm>
 #include "../ImGui/imgui.h"
 
+#define DEBUG_MODE false
 
 MagicBullet::MagicBullet(VECTOR3 pos, VECTOR3 dir, const MagicBulletParam& param, Enemy* tgt)
 {
@@ -129,11 +130,13 @@ void MagicBullet::UpdateHoming(float deltaTime)
 		afterDot = std::clamp(afterDot, -1.0f, 1.0f);
 		float afterAngle = acosf(afterDot);
 
+#if DEBUG_MODE
 		ImGui::Begin("HomingDebug");
 		ImGui::Text("Before: %.3f", beforeAngle / DegToRad);
 		ImGui::Text("After : %.3f", afterAngle / DegToRad);
 		ImGui::Text("Max   : %.3f", maxAngle / DegToRad);
 		ImGui::End();
+#endif
 		
 	}
 

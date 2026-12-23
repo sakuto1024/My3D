@@ -1,6 +1,7 @@
 #include "Pad.h"
 #include "../ImGui/imgui.h"
 
+#define DEBUG_MODE false
 
 Pad::Pad()
 {
@@ -85,12 +86,14 @@ void Pad::Update()
 		inputState.Buttons[LOCK_ON] = 1;
 	}
 
+#if DEBUG_MODE
 	ImGui::Begin("PAD");
 	int x = inputState.ThumbLX;
 	int y = inputState.ThumbLY;
 	ImGui::InputInt("X", &x);
 	ImGui::InputInt("Y", &y);
 	ImGui::End();
+#endif
 }
 
 float IntToRange(int n)

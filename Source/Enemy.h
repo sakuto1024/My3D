@@ -51,6 +51,9 @@ public:
 	bool IsAlive() { return isAlive; }
 	void Dead() { isAlive = false; }
 
+	float GetHealth() const { return health; }
+	float GetMaxHealth() const { return maxHP_; }
+
 private:
 	CapsuleE* capsule;
 	CollideSphereE* collideSphereE;
@@ -89,5 +92,6 @@ private:
 	void StartDodge(MagicBullet* bullet);
 
 	float health;
+	float maxHP_;
 	bool isAlive;
 };

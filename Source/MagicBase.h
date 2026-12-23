@@ -1,4 +1,5 @@
 #pragma once
+#include <string>
 
 class Broom;
 
@@ -25,15 +26,16 @@ struct MagicActionRestriction
 class MagicBase
 {
 public:
-	MagicBase(float mpCost, float cooldown, float castTime, float recoveryTime, 
-		const MagicActionRestriction& castingRestriction, const MagicActionRestriction& recoveryRestriction);
+	MagicBase(float mpCost, float cooldown, float castTime, float recoveryTime,
+		const MagicActionRestriction& castingRestriction, const MagicActionRestriction& recoveryRestriction, const std::string& name);
 	virtual ~MagicBase() = default;
 
 	virtual void Cast(Broom& caster) = 0;
-
+	
 	//メンバ変数を変更する必要がないためconstを付ける
 	float GetMPCost() const { return mpCost_; }
 	float GetCooldown() const { return cooldown_; }
+	float GetCooldownTimer() const { return cooldownTimer_; }
 	float GetCastTime() const{ return castTime_; }
 	float GetRecoveryTime() const { return recoveryTime_; }
 
@@ -44,6 +46,8 @@ public:
 	MagicActionRestriction GetCastingRestriction() const { return castingRestriction_; }
 	MagicActionRestriction GetRecoveryRestriction() const { return recoveryRestriction_; }
 
+	const std::string GetName() const { return name_; }
+
 protected:
 	float mpCost_;
 	float cooldown_;
@@ -53,4 +57,6 @@ protected:
 
 	MagicActionRestriction castingRestriction_;
 	MagicActionRestriction recoveryRestriction_;
+
+	std::string name_;
 };

@@ -12,10 +12,12 @@
 #include <cmath>
 #include <limits>
 
+#define DEBUG_MODE false
+
 namespace
 {
 	const float NORMALFLIGHT_MAX_SPEED = 1500.0f;
-	const float BOOSTFLIGHT_MAX_SPEED = 2300.0f;
+	const float BOOSTFLIGHT_MAX_SPEED = 3500.0f;
 	const float NORMALFLIGHT_BASE_TURNSPEED = 1800.0f;
 	const float BOOSTFLIGHT_BASE_TURNSPEED = 50.0f;
 	const float MIN_SPEED = 100.0f;
@@ -199,11 +201,13 @@ void Broom::Update()
 
 	if (lockOnTarget != nullptr)
 	{
+#if DEBUG_MODE
 		ImGui::Begin("LockOnTarget");
 		ImGui::Text("position: X: %.2f, Y: %.2f, Z: %.2f", lockOnTarget->GetPosition().x,
 			lockOnTarget->GetPosition().y,
 			lockOnTarget->GetPosition().z);
 		ImGui::End();
+#endif
 	}
 
 
@@ -213,6 +217,8 @@ void Broom::Update()
 	//InGui::Text("velNorm : %.2f", )
 	//ImGui::End();
 
+
+#if DEBUG_MODE
 	ImGui::Begin("rotation");
 	ImGui::Text("position: X: %.2f, Y: %.2f, Z: %.2f", position.x, position.y, position.z);
 	ImGui::Text("rotation: X: %.2f, Y: %.2f, Z: %.2f", rotation.x * (180 / DX_PI_F), rotation.y * (180 / DX_PI_F), rotation.z * (180 / DX_PI_F));
@@ -227,6 +233,7 @@ void Broom::Update()
 	if (currentMagicIndex == 1)
 		ImGui::Text("MultiMagic");
 	ImGui::End();
+#endif
 
 	Camera* cam = FindGameObject<Camera>();
 	cam->SetPlayerPosition(position);
@@ -665,9 +672,11 @@ bool Broom::CheckHitEnemyBullet(VECTOR3 bPos, float radius)
 
 	float addRad = (radius + hitSphereP->radius) * (radius + hitSphereP->radius);
 
+#if DEBUG_MODE
 	ImGui::Begin("bullet");
 	ImGui::Text("dist: %.2f", dist);
 	ImGui::End();
+#endif
 
 	if (dist < addRad)
 	{
